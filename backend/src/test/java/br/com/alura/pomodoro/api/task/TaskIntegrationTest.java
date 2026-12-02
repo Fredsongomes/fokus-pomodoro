@@ -48,7 +48,9 @@ class TaskIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.title").value("Estudar Spring Boot"))
                 // "completed" não enviado: vale false
-                .andExpect(jsonPath("$.completed").value(false));
+                .andExpect(jsonPath("$.completed").value(false))
+                // tarefa nova ainda não tem sessões de foco
+                .andExpect(jsonPath("$.focusSessions").value(0));
 
         assertThat(repository.count()).isEqualTo(1);
     }

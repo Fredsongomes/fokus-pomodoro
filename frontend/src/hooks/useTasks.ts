@@ -84,6 +84,11 @@ export function useTasks() {
         })
     }
 
+    /** Chamado depois que a API registrou um pomodoro desta tarefa: atualiza o contador na lista. */
+    function addFocusSession(taskId: number) {
+        setTasks(prev => prev.map(t => t.id === taskId ? {...t, focusSessions: t.focusSessions + 1} : t))
+    }
+
     async function runListAction(action: () => Promise<void>): Promise<boolean> {
         setError(null)
         try {
@@ -106,5 +111,6 @@ export function useTasks() {
         deleteTask,
         clearCompletedTasks,
         clearAllTasks,
+        addFocusSession,
     }
 }

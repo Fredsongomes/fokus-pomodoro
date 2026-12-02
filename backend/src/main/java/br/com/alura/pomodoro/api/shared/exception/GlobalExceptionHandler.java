@@ -53,6 +53,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidRequestException.class)
+    ProblemDetail invalidRequest(InvalidRequestException ex, HttpServletRequest request) {
+        log.warn("{} {} -> 400: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+        return problem(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
     // Última barreira: qualquer erro não previsto vira 500 sem detalhes internos; a pilha vai para o log.
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpected(Exception ex, HttpServletRequest request) {

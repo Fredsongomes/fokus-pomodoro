@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class TaskMapper {
 
-    public TaskResponseDTO toResponse(Task task) {
-        return new TaskResponseDTO(task.getId(), task.getTitle(), task.getCompleted());
+    public TaskResponseDTO toResponse(Task task, long focusSessions) {
+        return new TaskResponseDTO(task.getId(), task.getTitle(), task.getCompleted(), focusSessions);
     }
 
     // "completed" é opcional na requisição: ausente vale false.

@@ -30,6 +30,9 @@ import {Activity, useActionState, useEffect, useState} from 'react';
 import type {FokusMode, Task} from './types';
 import {useTasks} from './hooks/useTasks';
 import {getErrorMessage} from './services/api';
+import {useSessions} from './hooks/useSessions';
+import {playAlarm} from './utils/alarm';
+import {FocusSummary} from './components/FocusSummary/index';
 
 function formatTimer(seconds: number) {
     const date = new Date(seconds * 1000)
@@ -85,7 +88,34 @@ function App() {
         deleteTask: deleteTaskById,
         clearCompletedTasks,
         clearAllTasks,
+        addFocusSession,
     } = useTasks()
+
+    const {summary, error: sessionsError, recordFocusSession} = useSessions()
+
+    // Tarefa "em andamento": recebe o próximo pomodoro. Concluída ou removida = nenhuma selecionada.
+    const [activeTaskId, setActiveTaskId] = useState<number | null>(null)
+    const activeTask = tasks.find(t => t.id === activeTaskId && !t.completed)
+
+    function selectTask(task: Task) {
+        setActiveTaskId(current => current === task.id ? null : task.id)
+    }
+
+    // Ciclo terminou (00:00): para, volta ao tempo do modo, toca o aviso e, se era foco, registra na API.
+    useEffect(() => {
+        if (!isTimerStarted || remainingSeconds > 0) {
+            return
+        }
+        setIsTimerStarted(false)
+        setRemainingSeconds(context[mode].totalSeconds)
+        playAlarm()
+        if (mode === 'focus') {
+            const taskId = activeTask?.id ?? null
+            recordFocusSession(taskId, context.focus.totalSeconds)
+                .then(ok => ok && taskId !== null && addFocusSession(taskId))
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isTimerStarted, remainingSeconds])
 
     const [taskToBeEdited, setTaskToBeEdited] = useState<Task | null>(null)
 
@@ -187,6 +217,8 @@ function App() {
                         </TimerTab>
                     </TimerTabs>
                     <TimerDisplay time={formatTimer(remainingSeconds)} />
+                    <FocusSummary summary={summary}/>
+                    {sessionsError && <Alert>{sessionsError}</Alert>}
                     <MusicToggle/>
                     <TimerForm>
                         <Button onClick={toggleTimer}>
@@ -197,7 +229,7 @@ function App() {
                     </TimerForm>
                 </TimerCard>
                 <TaskBoard>
-                    <CurrentTask name="Nome da tarefa em andamento"/>
+                    <CurrentTask name={activeTask?.title}/>
                     <TaskBoardHeader title="Lista de tarefas:">
                         <TaskMenu>
                             <TaskMenuItem icon={<IconCheck/>} onClick={clearCompletedTasks}>
@@ -219,7 +251,9 @@ function App() {
                             <TaskListItem
                                 key={task.id}
                                 complete={task.completed}
-                                active={false}
+                                active={task.id === activeTask?.id}
+                                focusSessions={task.focusSessions}
+                                onSelect={() => selectTask(task)}
                                 onToggleComplete={() => toggleTaskComplete(task)}
                                 onAskForEdit={() => editTask(task)}
                             >
