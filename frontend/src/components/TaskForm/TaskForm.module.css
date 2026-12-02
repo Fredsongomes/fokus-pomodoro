@@ -15,3 +15,10 @@
 .footer > *:first-child {
     margin-right: auto;
 }
+
+.error {
+    margin: 8px 0 0;
+    color: #7a0016;
+    font-size: 14px;
+    font-weight: 600;
+}

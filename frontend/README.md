@@ -18,7 +18,7 @@
 
 O **Fokus** é uma aplicação web que ajuda a manter a concentração usando a **Técnica Pomodoro**: ciclos de foco de 25 minutos intercalados com pausas curtas (5 min) e longas (15 min). Além do timer, o app traz uma lista de tarefas integrada, para que você saiba exatamente no que trabalhar em cada ciclo, e uma trilha lo-fi opcional para ajudar na imersão.
 
-O projeto resolve um problema comum: a dificuldade de manter o foco e organizar o dia sem alternar entre vários apps. Tudo fica em uma única tela, simples e responsiva, e as tarefas são salvas no próprio navegador.
+O projeto resolve um problema comum: a dificuldade de manter o foco e organizar o dia sem alternar entre vários apps. Tudo fica em uma única tela, simples e responsiva, e as tarefas são salvas na API Java (PostgreSQL), então continuam lá ao recarregar ou trocar de navegador.
 
 ## ✨ Funcionalidades Principais
 
@@ -28,7 +28,7 @@ O projeto resolve um problema comum: a dificuldade de manter o foco e organizar 
 - **Música lo-fi** opcional durante as sessões
 - **Lista de tarefas (CRUD)**: adicionar, editar, excluir e marcar como concluída
 - **Ações em massa**: limpar tarefas concluídas ou todas as tarefas
-- **Persistência local** das tarefas via `localStorage`
+- **Tarefas salvas na API** Java/Spring (`/api/tasks`), com mensagens de erro e de carregamento na tela
 
 ## 🛠️ Tecnologias & Ferramentas
 
@@ -41,45 +41,49 @@ O projeto resolve um problema comum: a dificuldade de manter o foco e organizar 
 | ⚛️ **React Compiler** | Memoização automática via `babel-plugin-react-compiler` |
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/eslint/eslint-original.svg" width="20" /> **ESLint** | Padronização e qualidade de código |
 
-## 🚀 Pré-requisitos e Instalação
+## 🚀 Como rodar
+
+Este é o front-end do monorepo **Fokus Pomodoro**. As tarefas ficam na API Java (pasta [`backend/`](../backend)), então **suba a API primeiro** (veja o [README principal](../README.md)).
 
 ### Pré-requisitos
 
 - [Node.js](https://nodejs.org/) **20.19+** ou **22.12+**
-- npm (ou yarn / pnpm)
+- A API rodando (por padrão em `http://localhost:8080`)
 
 ### Passo a passo
 
-**1. Clone o repositório**
-
 ```sh
-git clone https://github.com/Fredsongomes/Projeto-Fokus-React.git
-cd Projeto-Fokus-React
-```
-
-**2. Instale as dependências**
-
-```sh
+cd frontend
 npm install
-# ou
-yarn
-```
-
-**3. Variáveis de ambiente**
-
-Este projeto **não requer variáveis de ambiente**. Caso sejam adicionadas no futuro, copie o arquivo de exemplo:
-
-```sh
-cp .env.example .env
-```
-
-**4. Execute em modo de desenvolvimento**
-
-```sh
 npm run dev
 ```
 
-A aplicação estará disponível em `http://localhost:5173`.
+A aplicação fica em `http://localhost:5173`.
+
+### Como o front fala com a API
+
+O navegador chama **`/api/...` na própria origem** (`localhost:5173/api/tasks`), e o **proxy do Vite** (`vite.config.js` → `server.proxy`) repassa para a API Java. Como para o navegador é tudo a mesma origem, **não é preciso CORS**.
+
+Se a API estiver em outra porta (ex.: subiu o Docker com `API_PORT=8081`), crie um `.env.local`:
+
+```sh
+VITE_API_PROXY_TARGET=http://localhost:8081
+```
+
+### Testes
+
+```sh
+npm test           # Vitest em modo watch
+npx vitest run     # roda uma vez (como no CI)
+```
+
+Os testes **não precisam da API rodando**: `src/test/fakeApi.ts` substitui o `fetch` por uma API em memória que responde com as mesmas rotas, status e formato de erro do back-end.
+
+| Arquivo | O que valida |
+| --- | --- |
+| `services/api.test.ts` | O cliente HTTP: URL `/api`, JSON, 204, erro RFC 9457 → mensagem, API fora do ar |
+| `services/taskService.test.ts` | Cada função chama o endpoint certo, com o método e o corpo esperados |
+| `App.test.tsx` | A tela inteira: carregar, criar, editar, concluir, deletar, limpar, erro de validação e API fora do ar |
 
 ### Outros scripts
 
@@ -93,27 +97,26 @@ npm run typecheck  # Checagem de tipos sem emitir arquivos
 ## 📁 Estrutura de Pastas
 
 ```
-react-fokus/
+frontend/
 ├── public/
 │   ├── sounds/              # Trilha lo-fi
 │   └── mode-*.png           # Imagens de cada modo do timer
 ├── src/
-│   ├── assets/              # Imagens e SVGs importados pelos componentes
-│   ├── components/          # Componentes reutilizáveis (cada um com index.tsx + *.module.css)
-│   │   ├── Icons/           # Ícones SVG como componentes React
-│   │   ├── TimerCard/       # Card do timer
-│   │   ├── TimerDisplay/    # Exibição do tempo restante
-│   │   ├── MusicToggle/     # Liga/desliga a música
-│   │   ├── TaskBoard/       # Container da lista de tarefas
-│   │   ├── TaskForm/        # Formulário de criação/edição de tarefas
-│   │   ├── TaskList/        # Lista de tarefas
+│   ├── components/          # Componentes visuais (cada um com index.tsx + *.module.css)
+│   │   ├── Alert/           # Mensagem de erro/carregando acima da lista
+│   │   ├── TaskForm/        # Formulário de criação/edição (mostra o erro da API)
 │   │   └── ...
-│   ├── App.tsx              # Componente raiz, estado do timer e das tarefas
-│   ├── main.tsx             # Ponto de entrada da aplicação
+│   ├── hooks/
+│   │   └── useTasks.ts      # Estado das tarefas sincronizado com a API
+│   ├── services/
+│   │   ├── api.ts           # fetch centralizado: /api, JSON e erros (ApiError)
+│   │   └── taskService.ts   # Uma função por endpoint de /api/tasks
+│   ├── test/fakeApi.ts      # API em memória para os testes
+│   ├── App.tsx              # Componente raiz: timer e ligação da tela com o useTasks
 │   ├── types.ts             # Tipos compartilhados (FokusMode, Task)
-│   └── index.css            # Estilos globais
+│   └── main.tsx             # Ponto de entrada da aplicação
 ├── index.html
-├── vite.config.js
+├── vite.config.js           # Proxy /api e configuração do Vitest
 └── tsconfig.json
 ```
 

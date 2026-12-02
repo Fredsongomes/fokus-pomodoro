@@ -25,8 +25,11 @@ import { IconDeleteOutline } from './components/Icons/IconDeleteOutline';
 import { IconAddCircle } from './components/Icons/IconAddCircle';
 import { IconClose } from './components/Icons/IconClose';
 import { IconSave } from './components/Icons/IconSave';
+import {Alert} from "./components/Alert/index";
 import {Activity, useActionState, useEffect, useState} from 'react';
 import type {FokusMode, Task} from './types';
+import {useTasks} from './hooks/useTasks';
+import {getErrorMessage} from './services/api';
 
 function formatTimer(seconds: number) {
     const date = new Date(seconds * 1000)
@@ -70,13 +73,27 @@ function App() {
 
     const [isFormVisible, setIsFormVisible] = useState<boolean>(false)
 
-    const [tasks, setTasks] = useState<Task[]>(() => JSON.parse(localStorage.getItem('tasks') || '[]'))
+    // As tarefas agora vêm da API (antes ficavam no localStorage). Ver hooks/useTasks.ts.
+    const {
+        tasks,
+        isLoading,
+        error: tasksError,
+        reload,
+        createTask,
+        renameTask,
+        toggleTaskComplete,
+        deleteTask: deleteTaskById,
+        clearCompletedTasks,
+        clearAllTasks,
+    } = useTasks()
 
     const [taskToBeEdited, setTaskToBeEdited] = useState<Task | null>(null)
 
-    useEffect(() => {
-        localStorage.setItem('tasks', JSON.stringify(tasks))
-    }, [tasks])
+    // Estado do formulário de tarefa: mensagem de erro da API, texto a manter após um erro
+    // e uma "key" que, ao mudar, recria o formulário com esses valores.
+    const [formError, setFormError] = useState<string | null>(null)
+    const [formDraft, setFormDraft] = useState<string | undefined>(undefined)
+    const [formKey, setFormKey] = useState(0)
 
     useEffect(() => {
         if (!isTimerRunning) {
@@ -97,6 +114,14 @@ function App() {
     function hideForm() {
         setTaskToBeEdited(null)
         setIsFormVisible(false)
+        resetForm()
+    }
+
+    // Recria o formulário (nova "key"): limpa o texto digitado e a mensagem de erro.
+    function resetForm(draft?: string, error: string | null = null) {
+        setFormDraft(draft)
+        setFormError(error)
+        setFormKey(key => key + 1)
     }
 
     function changeMode(newMode: FokusMode) {
@@ -109,59 +134,36 @@ function App() {
         setIsTimerStarted(!isTimerStarted)
     }
 
-    const [, dispatchAction] = useActionState((_prevState: null, formData: FormData) => {
-        const name = String(formData.get('task'))
+    // A action agora é assíncrona: espera a API salvar antes de fechar o formulário.
+    // isSaving fica true enquanto a requisição está em andamento (o botão Salvar é desabilitado).
+    const [, dispatchAction, isSaving] = useActionState(async (_prevState: null, formData: FormData) => {
+        const title = String(formData.get('task')).trim()
 
-        if (taskToBeEdited) {
-            setTasks(prevState => prevState.map(t => {
-                if (t.id === taskToBeEdited.id) {
-                    return {...taskToBeEdited, name}
-                }
-                return t
-            }))
-        } else {
-            setTasks([
-                ...tasks,
-                {
-                    id: Date.now(),
-                    name,
-                    completed: false
-                }
-            ])
+        try {
+            if (taskToBeEdited) {
+                await renameTask(taskToBeEdited, title)
+            } else {
+                await createTask(title)
+            }
+            hideForm()
+        } catch (error) {
+            // Falhou (ex.: validação da API): o formulário continua aberto, com o texto e a mensagem.
+            resetForm(title, getErrorMessage(error))
         }
-
-        hideForm()
 
         return null
     }, null)
 
-    function toggleTaskComplete(task: Task) {
-        setTasks(prevState => prevState.map(t => {
-            if (t.id === task.id) {
-                return {...task, completed: !t.completed}
-            }
-            return t
-        }))
-    }
-
     function editTask(task: Task) {
         setTaskToBeEdited(task)
+        resetForm()
         showForm()
     }
 
-    function deleteTask() {
-        if (taskToBeEdited) {
-            setTasks(prevState => prevState.filter(t => t.id !== taskToBeEdited.id))
+    async function deleteTask() {
+        if (taskToBeEdited && await deleteTaskById(taskToBeEdited.id)) {
             hideForm()
         }
-    }
-
-    function clearCompletedTasks() {
-        setTasks(prevState => prevState.filter(t => !t.completed))
-    }
-
-    function clearAllTasks() {
-        setTasks([])
     }
 
     return (<PageLayout mode={mode}>
@@ -206,6 +208,12 @@ function App() {
                             </TaskMenuItem>
                         </TaskMenu>
                     </TaskBoardHeader>
+                    {isLoading && <Alert variant="info">Carregando tarefas...</Alert>}
+                    {tasksError && (
+                        <Alert action={<Button variant="ghost" onClick={reload}>Tentar novamente</Button>}>
+                            {tasksError}
+                        </Alert>
+                    )}
                     <TaskList>
                         {tasks.map((task) => (
                             <TaskListItem
@@ -215,15 +223,17 @@ function App() {
                                 onToggleComplete={() => toggleTaskComplete(task)}
                                 onAskForEdit={() => editTask(task)}
                             >
-                                {task.name}
+                                {task.title}
                             </TaskListItem>
                         ))}
                     </TaskList>
                     <Activity mode={isFormVisible ? 'visible' : 'hidden'}>
                         <TaskForm
+                            key={formKey}
                             label={taskToBeEdited ? 'Editando tarefa' : 'Adicionando tarefa'}
                             action={dispatchAction}
-                            defaultValue={taskToBeEdited?.name}
+                            defaultValue={formDraft ?? taskToBeEdited?.title}
+                            error={formError}
                         >
                             {taskToBeEdited && (
                                 <Button variant="ghost" onClick={deleteTask}>
@@ -233,8 +243,8 @@ function App() {
                             <Button variant="ghost" onClick={hideForm}>
                                 <IconClose/> Cancelar
                             </Button>
-                            <Button variant="dark" type="submit">
-                                <IconSave/> Salvar
+                            <Button variant="dark" type="submit" disabled={isSaving}>
+                                <IconSave/> {isSaving ? 'Salvando...' : 'Salvar'}
                             </Button>
                         </TaskForm>
                     </Activity>
