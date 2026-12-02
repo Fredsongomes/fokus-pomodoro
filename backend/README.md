@@ -1,7 +1,7 @@
 <h1 align="center">Pomodoro API</h1>
 
 <p align="center">
-  API REST de gerenciamento de tarefas, pensada como back-end para o app Pomodoro <a href="https://github.com/Fredsongomes/Projeto-Fokus-React">Fokus</a>.
+  Back-end do <strong>Fokus Pomodoro</strong>: API REST das tarefas (e, em breve, das sessões de foco) consumida pelo front React em <a href="../frontend">frontend/</a>.
 </p>
 
 <p align="center">
@@ -30,10 +30,12 @@ Projeto desenvolvido durante meus estudos de Back-End com Java e Spring Boot na 
 - **CRUD de tarefas**: criar, listar, buscar por id, atualizar e remover
 - **Filtro por status** de conclusão (`?completed=true|false`)
 - **Validação** do título com mensagens de erro em português
-- **Erros padronizados** em JSON para dados inválidos
+- **Erros padronizados** no formato RFC 9457 (Problem Details)
+- **Limpeza em massa**: remover as concluídas ou todas de uma vez
 - **Respostas HTTP semânticas**: `201` com header `Location`, `204` na remoção e `404` para tarefa inexistente
 - **Documentação interativa** com Swagger / OpenAPI
-- **Docker Compose** sobe o banco e a API com um comando
+- **Migrations com Flyway** e **testes de integração** com Testcontainers
+- **Docker Compose** (na raiz) sobe o banco e a API com um comando
 
 ## 🛠️ Tecnologias & Ferramentas
 
@@ -48,32 +50,23 @@ Projeto desenvolvido durante meus estudos de Back-End com Java e Spring Boot na 
 
 ## 🚀 Como rodar
 
+Este é o back-end do monorepo **Fokus Pomodoro**. O jeito mais simples de rodar é pela raiz do repositório (veja o [README principal](../README.md)).
+
 ### Opção 1: Docker (recomendado)
 
-Pré-requisito: [Docker](https://www.docker.com/) instalado.
+Na **raiz** do repositório:
 
 ```sh
-git clone https://github.com/Fredsongomes/pomodoro-api.git
-cd pomodoro-api
 cp .env.example .env    # defina a senha do banco em DB_PASSWORD
 docker compose up --build
 ```
 
-O build da aplicação acontece dentro do container, então não é preciso ter Java instalado.
+- API: <http://localhost:8080/api>
+- Swagger: <http://localhost:8080/api/swagger-ui.html>
 
-- API: <http://localhost:8080>
-- Swagger: <http://localhost:8080/swagger-ui.html>
+### Opção 2: local (IDE ou terminal)
 
-Para parar mantendo os dados, use `docker compose down`. Para apagar o banco também, use `docker compose down -v`.
-
-### Opção 2: local
-
-Pré-requisitos: **Java 25** e um **PostgreSQL** na porta **5432**, que pode ser:
-
-- **instalado na máquina:** crie um banco chamado `pomodoro`; ou
-- **pelo Docker:** suba só o banco com `docker compose up -d postgres`.
-
-Depois, rode a API pela IDE ou pelo terminal informando a senha do banco:
+Pré-requisitos: **Java 25** e um **PostgreSQL** na porta 5432 (instalado, com um banco `pomodoro`, ou só o do Docker: `docker compose up -d postgres` na raiz).
 
 ```sh
 # Linux/macOS
@@ -83,23 +76,19 @@ DB_PASSWORD=sua-senha ./mvnw spring-boot:run
 $env:DB_PASSWORD="sua-senha"; ./mvnw spring-boot:run
 ```
 
-> O Spring **não lê o arquivo `.env`** sozinho. Ao rodar fora do Docker, defina as variáveis no terminal ou na Run Configuration da IDE. Sem elas, a API conecta em `localhost:5432` com usuário e senha `postgres`.
+> O Spring **não lê o arquivo `.env`** sozinho. Fora do Docker, defina as variáveis no terminal ou na Run Configuration da IDE.
 
-> Se a porta 5432 já estiver em uso (por um Postgres instalado, por exemplo) e você quiser usar o banco do Docker, defina outra porta em `DB_PORT` no `.env` (ex.: `5433`) e aponte a API para ela com `DB_URL=jdbc:postgresql://localhost:5433/pomodoro`.
-
-A tabela `task` é criada automaticamente pelo Hibernate (`ddl-auto=update`).
+As tabelas são criadas pelo **Flyway** a partir de `src/main/resources/db/migration` na primeira vez que a API sobe. O Hibernate só confere se as entidades batem com elas (`ddl-auto=validate`).
 
 ### Variáveis de ambiente
-
-Veja [`.env.example`](./.env.example).
 
 | Variável | Descrição | Padrão |
 | --- | --- | --- |
 | `DB_PASSWORD` | Senha do Postgres (obrigatória no Docker) | `postgres` (local) |
 | `DB_URL` | URL JDBC do banco | `jdbc:postgresql://localhost:5432/pomodoro` |
 | `DB_USERNAME` | Usuário do banco | `postgres` |
-| `DB_PORT` | Porta do Postgres no host (Docker) | `5432` |
-| `API_PORT` | Porta da API no host (Docker) | `8080` |
+| `SERVER_PORT` | Porta da API | `8080` |
+| `SHOW_SQL` | Mostra o SQL gerado no console | `false` |
 
 ### Testes
 
@@ -107,60 +96,80 @@ Veja [`.env.example`](./.env.example).
 ./mvnw test
 ```
 
-> O teste atual sobe o contexto completo do Spring, por isso **precisa do banco rodando**. Para gerar o jar sem o banco, use `./mvnw package -DskipTests`.
+Precisa do **Docker aberto**: os testes de integração sobem um PostgreSQL descartável com **Testcontainers** e aplicam as migrations nele, então validam o mesmo banco usado em produção. Não é preciso ter Postgres instalado.
+
+| Teste | O que valida |
+| --- | --- |
+| `TaskServiceTest` | Regras do service com o repository simulado (Mockito), sem banco |
+| `TaskIntegrationTest` | O contrato HTTP de `/tasks` ponta a ponta: status, corpo, erros e o que ficou gravado |
+| `PomodoroApiApplicationTests` | A aplicação sobe: Flyway cria as tabelas e as entidades batem com elas |
 
 ## 📚 Endpoints
 
-A documentação completa e testável está no **Swagger** (`/swagger-ui.html`). Resumo:
+Todas as rotas ficam sob `/api` (ex.: `http://localhost:8080/api/tasks`). A documentação testável está no **Swagger** (`/api/swagger-ui.html`).
 
 | Método | Rota | Descrição | Sucesso |
 | --- | --- | --- | --- |
-| `GET` | `/tasks` | Lista as tarefas (filtro opcional `?completed=true\|false`) | `200` |
+| `GET` | `/tasks` | Lista as tarefas na ordem de criação (filtro opcional `?completed=true\|false`) | `200` |
 | `GET` | `/tasks/{id}` | Busca uma tarefa por id | `200` / `404` |
-| `POST` | `/tasks` | Cria uma tarefa | `201` |
+| `POST` | `/tasks` | Cria uma tarefa | `201` + `Location` |
 | `PUT` | `/tasks/{id}` | Atualiza título e status | `200` / `404` |
 | `DELETE` | `/tasks/{id}` | Remove uma tarefa | `204` / `404` |
+| `DELETE` | `/tasks?completed=true` | Remove as tarefas concluídas | `204` |
+| `DELETE` | `/tasks` | Remove todas as tarefas | `204` |
 
 ### Exemplo
 
 ```jsonc
-// POST /tasks
+// POST /api/tasks
 { "title": "Estudar Spring Boot", "completed": false }
 
-// 201 Created  (Location: /tasks/1)
+// 201 Created  (Location: /api/tasks/1)
 { "id": 1, "title": "Estudar Spring Boot", "completed": false }
 ```
 
-O campo `completed` é opcional; quando não é enviado, vale `false`.
+O campo `completed` é opcional; quando não é enviado, vale `false`. O `PUT` substitui a tarefa inteira.
 
-### Erro de validação
+### Erros (RFC 9457 – Problem Details)
 
-O título é obrigatório e deve ter entre 3 e 100 caracteres:
+Todo erro tem o mesmo formato (`application/problem+json`), então o front trata qualquer falha do mesmo jeito:
 
 ```jsonc
-// POST /tasks  { "title": "ab" }
-// 400 Bad Request
-{ "errors": { "title": "O título deve ter entre 3 e 100 caracteres" } }
+// POST /api/tasks  { "title": "ab" }  →  400 Bad Request
+{
+  "status": 400,
+  "title": "Requisição inválida",
+  "detail": "um ou mais campos são inválidos",
+  "instance": "/api/tasks",
+  "errors": [{ "field": "title", "message": "O título deve ter entre 3 e 100 caracteres" }]
+}
+
+// GET /api/tasks/999  →  404 Not Found
+{ "status": 404, "title": "Não encontrado", "detail": "tarefa 999 não encontrada", "instance": "/api/tasks/999" }
 ```
 
 ## 📁 Estrutura de Pastas
 
+Pacotes **por funcionalidade**: tudo o que é de tarefas fica junto em `task/`.
+
 ```
-pomodoro-api/
+backend/
 ├── src/main/java/br/com/alura/pomodoro/api/
-│   ├── config/          # Configuração do OpenAPI (Swagger)
-│   ├── controller/      # Endpoints REST
-│   ├── dto/             # Records de entrada e saída da API
-│   ├── exception/       # Tratamento global de erros
-│   ├── model/           # Entidade JPA
-│   ├── repository/      # Acesso a dados (Spring Data JPA)
+│   ├── task/                 # Funcionalidade "tarefas"
+│   │   ├── dto/              # Records de entrada e saída (contrato da API)
+│   │   ├── Task.java         # Entidade JPA
+│   │   ├── TaskController    # HTTP: rotas, status e headers
+│   │   ├── TaskService       # Regras de negócio e transações
+│   │   ├── TaskRepository    # Acesso a dados (Spring Data JPA)
+│   │   ├── TaskMapper        # Entidade <-> DTO
+│   │   └── TaskNotFoundException
+│   ├── shared/exception/     # GlobalExceptionHandler (erros RFC 9457)
+│   ├── config/               # OpenAPI e rota inicial
 │   └── PomodoroApiApplication.java
 ├── src/main/resources/
-│   └── application.properties
-├── src/test/            # Testes
-├── docs/                # Imagens do README
-├── .env.example
-├── docker-compose.yml
+│   ├── application.properties
+│   └── db/migration/         # Esquema do banco versionado (Flyway)
+├── src/test/                 # Testes unitários e de integração (Testcontainers)
 ├── Dockerfile
 └── pom.xml
 ```

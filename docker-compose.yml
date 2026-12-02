@@ -1,0 +1,41 @@
+# Fokus Pomodoro: banco + API com um comando.
+#   postgres  PostgreSQL 16, com os dados num volume
+#   api       Spring Boot em http://localhost:8080/api (Swagger em /api/swagger-ui.html)
+#
+# Uso: cp .env.example .env && docker compose up --build
+# O front roda à parte com "npm run dev" (pasta frontend/) e chama a API pelo proxy do Vite.
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pomodoro
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina a variavel de ambiente DB_PASSWORD (veja o .env.example)}
+    ports:
+      # Exposto no host só para rodar a API fora do Docker (IDE, ./mvnw) ou abrir o banco num cliente.
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - fokus-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pomodoro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      # Dentro da rede do compose, o banco é acessado pelo nome do serviço, não por localhost.
+      DB_URL: jdbc:postgresql://postgres:5432/pomodoro
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  fokus-db:

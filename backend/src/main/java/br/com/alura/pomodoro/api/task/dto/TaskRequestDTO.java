@@ -1,4 +1,4 @@
-package br.com.alura.pomodoro.api.dto;
+package br.com.alura.pomodoro.api.task.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

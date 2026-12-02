@@ -1,4 +1,4 @@
-package br.com.alura.pomodoro.api.controller;
+package br.com.alura.pomodoro.api.config;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -10,6 +10,6 @@ public class HomeController {
 
     @GetMapping("/")
     public Map<String, String> home() {
-        return Map.of("message", "Pomodoro API está no ar. Documentação em /swagger-ui.html");
+        return Map.of("message", "Pomodoro API está no ar. Documentação em /api/swagger-ui.html");
     }
 }
