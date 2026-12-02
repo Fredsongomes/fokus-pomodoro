@@ -12,11 +12,6 @@
   <img src="https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white" alt="ESLint" />
 </p>
 
-<p align="center">
-  <!-- Substitua pelo caminho do seu screenshot ou GIF demonstrativo -->
-  <img src="./docs/preview.gif" alt="Demonstração do Fokus" width="800" />
-</p>
-
 ---
 
 ## 📌 Sobre o Projeto
