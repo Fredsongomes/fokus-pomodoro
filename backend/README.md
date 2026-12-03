@@ -19,11 +19,11 @@
 
 ---
 
-## 📌 Sobre o Projeto
+## Sobre o Projeto
 
 A **Pomodoro API** é uma API REST para criar, listar, filtrar, atualizar e remover as tarefas que o usuário vai executar durante os ciclos de foco da Técnica Pomodoro, e para registrar cada ciclo de foco concluído.
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 - **CRUD de tarefas**: criar, listar, buscar por id, atualizar e remover
 - **Filtro por status** de conclusão (`?completed=true|false`)
@@ -36,7 +36,7 @@ A **Pomodoro API** é uma API REST para criar, listar, filtrar, atualizar e remo
 - **Migrations com Flyway** e **testes de integração** com Testcontainers
 - **Docker Compose** (na raiz) sobe o banco, a API e o front com um comando
 
-## 🛠️ Tecnologias & Ferramentas
+## Tecnologias & Ferramentas
 
 | Tecnologia | Descrição |
 | --- | --- |
@@ -47,7 +47,7 @@ A **Pomodoro API** é uma API REST para criar, listar, filtrar, atualizar e remo
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" width="20" /> **Docker / Compose** | Containers da API e do banco |
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/maven/maven-original.svg" width="20" /> **Maven** | Build e dependências (via Maven Wrapper) |
 
-## 🚀 Como rodar
+## Como rodar
 
 Este é o back-end do monorepo **Fokus Pomodoro**. O jeito mais simples de rodar é pela raiz do repositório (veja o [README principal](../README.md)).
 
@@ -105,7 +105,7 @@ Precisa do **Docker aberto**: os testes de integração sobem um PostgreSQL desc
 | `SessionIntegrationTest` | `/sessions` ponta a ponta, contagem por tarefa e sessão mantida ao remover a tarefa |
 | `PomodoroApiApplicationTests` | A aplicação sobe: Flyway cria as tabelas e as entidades batem com elas |
 
-## 📚 Endpoints
+## Endpoints
 
 Todas as rotas ficam sob `/api` (ex.: `http://localhost:8080/api/tasks`). A documentação testável está no **Swagger** (`/api/swagger-ui.html`).
 
@@ -168,7 +168,7 @@ Todo erro tem o mesmo formato (`application/problem+json`), então o front trata
 { "status": 404, "title": "Não encontrado", "detail": "tarefa 999 não encontrada", "instance": "/api/tasks/999" }
 ```
 
-## 📁 Estrutura de Pastas
+## Estrutura de Pastas
 
 Pacotes **por funcionalidade**: tudo o que é de tarefas fica junto em `task/`.
 
@@ -198,7 +198,7 @@ backend/
 └── pom.xml
 ```
 
-## 👤 Autor
+## Autor
 
 Feito por **Fredson Gomes**.
 

@@ -1,10 +1,6 @@
 import type {Task} from '../types'
 import {request} from './api'
 
-/**
- * Chamadas de /api/tasks. Cada função corresponde a um endpoint do TaskController no back-end;
- * os componentes não sabem de URL nem de método HTTP, só chamam estas funções.
- */
 export const taskService = {
     list(): Promise<Task[]> {
         return request<Task[]>('/tasks')
@@ -17,7 +13,6 @@ export const taskService = {
         })
     },
 
-    // O PUT da API substitui a tarefa inteira: sempre envia título e status.
     update(task: Task): Promise<Task> {
         return request<Task>(`/tasks/${task.id}`, {
             method: 'PUT',

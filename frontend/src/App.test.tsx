@@ -3,10 +3,6 @@ import userEvent from '@testing-library/user-event'
 import App from './App'
 import {installFakeApi} from './test/fakeApi'
 
-/**
- * Testes da tela inteira contra a API falsa (src/test/fakeApi.ts): o que a pessoa vê e faz,
- * e o que ficou "salvo no back-end" depois de cada ação.
- */
 describe('App: lista de tarefas integrada à API', () => {
     afterEach(() => {
         vi.unstubAllGlobals()
@@ -51,7 +47,6 @@ describe('App: lista de tarefas integrada à API', () => {
 
         await user.click(screen.getByRole('button', {name: /adicionar nova tarefa/i}))
         const textarea = screen.getByLabelText('Adicionando tarefa')
-        // Contorna a validação do navegador (minLength) para provar que a mensagem da API chega à tela.
         textarea.removeAttribute('minlength')
         await user.type(textarea, 'ab')
         await user.click(screen.getByRole('button', {name: /salvar/i}))
@@ -156,7 +151,6 @@ describe('App: lista de tarefas integrada à API', () => {
         await user.click(screen.getByRole('button', {name: 'Marcar "Estudar" como concluída'}))
 
         expect(await screen.findByRole('alert')).toHaveTextContent(/Não foi possível conectar à API/)
-        // Atualização pessimista: sem confirmação da API, a tarefa continua pendente na tela.
         expect(screen.getByRole('button', {name: 'Marcar "Estudar" como concluída'})).toBeInTheDocument()
     })
 })

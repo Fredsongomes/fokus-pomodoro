@@ -21,10 +21,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
-/**
- * Camada HTTP das tarefas: recebe a requisição, valida o corpo (@Valid), chama o service
- * e escolhe o status da resposta. Erros (404, 400) viram exceções tratadas no GlobalExceptionHandler.
- */
 @RestController
 @RequestMapping("/tasks")
 @Tag(name = "Tarefas", description = "Tarefas executadas durante os ciclos de foco")

@@ -76,7 +76,6 @@ function App() {
 
     const [isFormVisible, setIsFormVisible] = useState<boolean>(false)
 
-    // As tarefas agora vêm da API (antes ficavam no localStorage). Ver hooks/useTasks.ts.
     const {
         tasks,
         isLoading,
@@ -93,7 +92,6 @@ function App() {
 
     const {summary, error: sessionsError, recordFocusSession} = useSessions()
 
-    // Tarefa "em andamento": recebe o próximo pomodoro. Concluída ou removida = nenhuma selecionada.
     const [activeTaskId, setActiveTaskId] = useState<number | null>(null)
     const activeTask = tasks.find(t => t.id === activeTaskId && !t.completed)
 
@@ -101,7 +99,6 @@ function App() {
         setActiveTaskId(current => current === task.id ? null : task.id)
     }
 
-    // Ciclo terminou (00:00): para, volta ao tempo do modo, toca o aviso e, se era foco, registra na API.
     useEffect(() => {
         if (!isTimerStarted || remainingSeconds > 0) {
             return
@@ -119,8 +116,6 @@ function App() {
 
     const [taskToBeEdited, setTaskToBeEdited] = useState<Task | null>(null)
 
-    // Estado do formulário de tarefa: mensagem de erro da API, texto a manter após um erro
-    // e uma "key" que, ao mudar, recria o formulário com esses valores.
     const [formError, setFormError] = useState<string | null>(null)
     const [formDraft, setFormDraft] = useState<string | undefined>(undefined)
     const [formKey, setFormKey] = useState(0)
@@ -147,7 +142,6 @@ function App() {
         resetForm()
     }
 
-    // Recria o formulário (nova "key"): limpa o texto digitado e a mensagem de erro.
     function resetForm(draft?: string, error: string | null = null) {
         setFormDraft(draft)
         setFormError(error)
@@ -164,8 +158,6 @@ function App() {
         setIsTimerStarted(!isTimerStarted)
     }
 
-    // A action agora é assíncrona: espera a API salvar antes de fechar o formulário.
-    // isSaving fica true enquanto a requisição está em andamento (o botão Salvar é desabilitado).
     const [, dispatchAction, isSaving] = useActionState(async (_prevState: null, formData: FormData) => {
         const title = String(formData.get('task')).trim()
 
@@ -177,7 +169,6 @@ function App() {
             }
             hideForm()
         } catch (error) {
-            // Falhou (ex.: validação da API): o formulário continua aberto, com o texto e a mensagem.
             resetForm(title, getErrorMessage(error))
         }
 

@@ -5,9 +5,7 @@ import {IconEdit} from "../Icons/IconEdit";
 interface TaskListItemProps {
     complete: boolean
     active: boolean
-    /** Título da tarefa (texto, porque também compõe o nome acessível dos botões). */
     children: string
-    /** Pomodoros de foco já concluídos com esta tarefa. */
     focusSessions: number
     onToggleComplete: () => void
     onAskForEdit: () => void
@@ -25,7 +23,6 @@ export function TaskListItem({complete, active, children, focusSessions, onToggl
             >
                 <IconCheckCircle checked={complete}/>
             </button>
-            {/* Clicar no título escolhe a tarefa "em andamento"; tarefa concluída não pode ser escolhida. */}
             <button
                 type="button"
                 className={styles.description}

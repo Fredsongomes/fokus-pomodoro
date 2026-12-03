@@ -16,7 +16,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
-/** Regras das sessões de foco: registrar um ciclo concluído e resumir o dia. */
 @Service
 public class SessionService {
 
@@ -34,7 +33,6 @@ public class SessionService {
 
     @Transactional
     public SessionResponseDTO record(SessionRequestDTO data) {
-        // Sessão ligada a uma tarefa que não existe: 404, em vez de um erro de chave estrangeira do banco.
         if (data.taskId() != null) {
             taskService.ensureExists(data.taskId());
         }
@@ -45,13 +43,6 @@ public class SessionService {
         return toResponse(saved);
     }
 
-    /**
-     * Totais de um dia no fuso horário de quem pergunta. "Hoje" em São Paulo começa às 03:00 UTC,
-     * então o dia é convertido para um intervalo [início, fim) em Instant antes de consultar o banco.
-     *
-     * @param date dia desejado; ausente = hoje, no fuso informado
-     * @param zone fuso IANA (ex.: "America/Sao_Paulo"); ausente = UTC
-     */
     @Transactional(readOnly = true)
     public SessionSummaryDTO summary(LocalDate date, String zone) {
         ZoneId zoneId = parseZone(zone);

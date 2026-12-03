@@ -5,10 +5,6 @@ import {installFakeApi} from './test/fakeApi'
 
 const FOCUS_MS = 25 * 60 * 1000
 
-/**
- * Tarefa em andamento e fim do ciclo. Só o setInterval é simulado (vi.useFakeTimers com toFake):
- * assim "25 minutos" passam num instante, e o resto (promises, waitFor) continua real.
- */
 describe('App: sessões de foco', () => {
     beforeEach(() => {
         vi.useFakeTimers({toFake: ['setInterval', 'clearInterval']})
@@ -55,11 +51,9 @@ describe('App: sessões de foco', () => {
             vi.advanceTimersByTime(FOCUS_MS)
         })
 
-        // Registrou na API, ligado à tarefa em andamento.
         await waitFor(() => expect(api.sessions).toHaveLength(1))
         expect(api.sessions[0]).toMatchObject({taskId: 1, durationSeconds: 1500})
 
-        // Timer parado e de volta aos 25:00; contador da tarefa e resumo do dia atualizados.
         expect(screen.getByRole('timer')).toHaveTextContent('25:00')
         expect(screen.getByRole('button', {name: /começar/i})).toBeInTheDocument()
         expect(await screen.findByLabelText('1 pomodoro(s) concluído(s)')).toBeInTheDocument()

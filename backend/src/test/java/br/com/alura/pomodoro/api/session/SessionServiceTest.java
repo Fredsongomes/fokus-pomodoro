@@ -26,10 +26,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/**
- * Regras do SessionService com um relógio FIXO: 03/12/2026 às 01:30 UTC, que em São Paulo
- * (UTC-3) ainda é 02/12 às 22:30. É o caso que mostra por que o fuso importa no resumo do dia.
- */
 @ExtendWith(MockitoExtension.class)
 class SessionServiceTest {
 
@@ -79,7 +75,6 @@ class SessionServiceTest {
 
     @Test
     void summary_withoutDate_usesTodayInTheGivenZone() {
-        // Em São Paulo ainda é dia 02: o dia vai de 02/12 03:00 UTC até 03/12 03:00 UTC.
         Instant start = Instant.parse("2026-12-02T03:00:00Z");
         Instant end = Instant.parse("2026-12-03T03:00:00Z");
         when(repository.totalsBetween(start, end)).thenReturn(new SessionTotals(4, 6000));

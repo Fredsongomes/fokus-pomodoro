@@ -10,7 +10,6 @@ import java.util.List;
 
 public interface PomodoroSessionRepository extends JpaRepository<PomodoroSession, Long> {
 
-    /** Totais do período [start, end): uma consulta só, com COUNT e SUM calculados no banco. */
     @Query("""
             select new br.com.alura.pomodoro.api.session.SessionTotals(count(s), coalesce(sum(s.durationSeconds), 0L))
             from PomodoroSession s
@@ -18,10 +17,6 @@ public interface PomodoroSessionRepository extends JpaRepository<PomodoroSession
             """)
     SessionTotals totalsBetween(@Param("start") Instant start, @Param("end") Instant end);
 
-    /**
-     * Quantas sessões cada tarefa recebeu, para várias tarefas de uma vez (GROUP BY).
-     * Evita o problema N+1: listar 20 tarefas faz 1 consulta aqui, e não 20.
-     */
     @Query("""
             select new br.com.alura.pomodoro.api.session.TaskSessionCount(s.taskId, count(s))
             from PomodoroSession s

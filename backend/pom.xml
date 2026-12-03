@@ -6,7 +6,7 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.1.1</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<relativePath/>
 	</parent>
 	<groupId>br.com.alura</groupId>
 	<artifactId>pomodoro-api</artifactId>
@@ -27,7 +27,6 @@
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
 
-		<!-- Migrations: o esquema do banco é versionado em SQL (src/main/resources/db/migration) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-flyway</artifactId>
@@ -61,7 +60,6 @@
 			<scope>test</scope>
 		</dependency>
 
-		<!-- Testes contra um PostgreSQL real, num contêiner descartável (precisa do Docker aberto) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-testcontainers</artifactId>

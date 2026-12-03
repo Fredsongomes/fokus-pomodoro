@@ -1,4 +1,4 @@
-<h1 align="center">⏱️ Fokus</h1>
+<h1 align="center">Fokus</h1>
 
 <p align="center">
   Um app de produtividade baseado na Técnica Pomodoro, com timer de foco, pausas e lista de tarefas.
@@ -14,25 +14,25 @@
 
 ---
 
-## 📌 Sobre o Projeto
+## Sobre o Projeto
 
 O **Fokus** é uma aplicação web que ajuda a manter a concentração usando a **Técnica Pomodoro**: ciclos de foco de 25 minutos intercalados com pausas curtas (5 min) e longas (15 min). Além do timer, o app traz uma lista de tarefas integrada, para que você saiba exatamente no que trabalhar em cada ciclo, e uma trilha lo-fi opcional para ajudar na imersão.
 
 O projeto resolve um problema comum: a dificuldade de manter o foco e organizar o dia sem alternar entre vários apps. Tudo fica em uma única tela, simples e responsiva, e as tarefas são salvas na API Java (PostgreSQL), então continuam lá ao recarregar ou trocar de navegador.
 
-## ✨ Funcionalidades Principais
+## Funcionalidades Principais
 
 - **Timer Pomodoro** com três modos: Foco (25 min), Descanso curto (5 min) e Descanso longo (15 min)
 - **Iniciar / pausar** o timer a qualquer momento; em 00:00 ele para, volta ao tempo do modo e toca um aviso
 - **Tarefa em andamento**: clique no título de uma tarefa para escolher quem recebe o próximo pomodoro
-- **Sessões de foco salvas na API**: cada ciclo de Foco concluído é registrado, com contador 🍅 por tarefa e o resumo "Hoje: N pomodoros · M min de foco"
+- **Sessões de foco salvas na API**: cada ciclo de Foco concluído é registrado, com contador de pomodoros por tarefa e o resumo "Hoje: N pomodoros · M min de foco"
 - **Tema e banner dinâmicos**: cores, imagem e mensagem mudam conforme o modo ativo
 - **Música lo-fi** opcional durante as sessões
 - **Lista de tarefas (CRUD)**: adicionar, editar, excluir e marcar como concluída
 - **Ações em massa**: limpar tarefas concluídas ou todas as tarefas
 - **Tarefas salvas na API** Java/Spring (`/api/tasks`), com mensagens de erro e de carregamento na tela
 
-## 🛠️ Tecnologias & Ferramentas
+## Tecnologias & Ferramentas
 
 | Tecnologia | Descrição |
 | --- | --- |
@@ -40,10 +40,10 @@ O projeto resolve um problema comum: a dificuldade de manter o foco e organizar 
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" width="20" /> **TypeScript** | Tipagem estática |
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg" width="20" /> **Vite** | Build tool e servidor de desenvolvimento |
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" width="20" /> **CSS Modules** | Estilos com escopo por componente |
-| ⚛️ **React Compiler** | Memoização automática via `babel-plugin-react-compiler` |
+| **React Compiler** | Memoização automática via `babel-plugin-react-compiler` |
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/eslint/eslint-original.svg" width="20" /> **ESLint** | Padronização e qualidade de código |
 
-## 🚀 Como rodar
+## Como rodar
 
 Este é o front-end do monorepo **Fokus Pomodoro**. No Docker ele é servido por um Nginx (`Dockerfile` + `nginx.conf`), que também repassa `/api` para a API. As tarefas ficam na API Java (pasta [`backend/`](../backend)), então **suba a API primeiro** (veja o [README principal](../README.md)).
 
@@ -98,7 +98,7 @@ npm run lint       # Executa o ESLint
 npm run typecheck  # Checagem de tipos sem emitir arquivos
 ```
 
-## 📁 Estrutura de Pastas
+## Estrutura de Pastas
 
 ```
 frontend/
@@ -127,7 +127,7 @@ frontend/
 └── tsconfig.json
 ```
 
-## 👤 Autor
+## Autor
 
 Feito por **Fredson Gomes**.
 

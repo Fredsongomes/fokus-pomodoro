@@ -3,8 +3,6 @@ import styles from './TaskForm.module.css'
 import {Label} from "../Label/index";
 import {Textarea} from "../Textarea/index";
 
-// Mesmas regras do TaskRequestDTO na API (@Size(min = 3, max = 100)).
-// O navegador avisa antes de enviar; a API continua validando por conta própria.
 export const TITLE_MIN_LENGTH = 3
 export const TITLE_MAX_LENGTH = 100
 
@@ -13,7 +11,6 @@ interface TaskFormProps {
     children: ReactNode
     action: (formData: FormData) => void
     defaultValue?: string
-    /** Mensagem de erro vinda da API (ex.: validação do título). */
     error?: string | null
 }
 

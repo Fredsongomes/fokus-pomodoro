@@ -21,21 +21,15 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Regras do TaskService isoladas do banco: o repository é um mock (Mockito), então cada teste
- * diz o que ele devolve e confere o que o service fez com isso. Roda em milissegundos, sem Docker.
- */
 @ExtendWith(MockitoExtension.class)
 class TaskServiceTest {
 
     @Mock
     private TaskRepository repository;
 
-    // Sem stub, o mock devolve mapa vazio: nenhuma tarefa tem sessões.
     @Mock
     private FocusSessionCounter focusSessionCounter;
 
-    // O mapper é uma classe simples, sem dependências: usamos a real (@Spy) em vez de simular.
     @Spy
     private TaskMapper mapper;
 
@@ -86,7 +80,6 @@ class TaskServiceTest {
         Task existing = task(1L, "Antigo", true);
         when(repository.findById(1L)).thenReturn(Optional.of(existing));
 
-        // completed ausente no PUT: volta a ser pendente (PUT substitui a tarefa inteira)
         TaskResponseDTO updated = service.update(1L, new TaskRequestDTO("Novo", null));
 
         assertThat(updated.title()).isEqualTo("Novo");
@@ -134,7 +127,6 @@ class TaskServiceTest {
 
         List<TaskResponseDTO> tasks = service.list(null);
 
-        // Tarefa ausente do mapa = nenhuma sessão.
         assertThat(tasks).extracting(TaskResponseDTO::focusSessions).containsExactly(3L, 0L);
         verify(focusSessionCounter).countByTaskIds(List.of(1L, 2L));
     }
@@ -146,7 +138,6 @@ class TaskServiceTest {
         assertThatThrownBy(() -> service.ensureExists(5L)).isInstanceOf(TaskNotFoundException.class);
     }
 
-    // O id é gerado pelo banco; no teste unitário (sem banco) ele é preenchido por reflexão.
     private static Task task(Long id, String title, boolean completed) {
         Task task = new Task(title, completed);
         ReflectionTestUtils.setField(task, "id", id);

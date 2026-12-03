@@ -41,7 +41,6 @@ describe('sessionService', () => {
 
 describe('toLocalIsoDate', () => {
     it('formata AAAA-MM-DD no horário local, com zeros à esquerda', () => {
-        // 23h30 do dia 2: em UTC (toISOString) já seria dia 3 no Brasil.
         expect(toLocalIsoDate(new Date(2026, 11, 2, 23, 30))).toBe('2026-12-02')
         expect(toLocalIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05')
     })

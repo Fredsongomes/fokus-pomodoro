@@ -3,23 +3,12 @@ import type {Task} from '../types'
 import {taskService} from '../services/taskService'
 import {getErrorMessage} from '../services/api'
 
-/**
- * Estado da lista de tarefas, sincronizado com a API.
- *
- * Atualização pessimista: a tela só muda DEPOIS que a API confirma. Se a requisição falhar,
- * nada muda na lista e a mensagem de erro aparece. Assim a tela nunca mostra algo que não foi salvo.
- *
- * - createTask e renameTask LANÇAM o erro: quem chama é o formulário, que mostra a mensagem junto do campo.
- * - As ações da lista (concluir, remover, limpar) guardam o erro em `error`, exibido acima da lista.
- */
 export function useTasks() {
     const [tasks, setTasks] = useState<Task[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
-    // Primeira carga: busca as tarefas na API ao abrir a página.
     useEffect(() => {
-        // Se o componente desmontar antes da resposta chegar, ignora o resultado.
         let ignore = false
         taskService.list()
             .then(data => !ignore && setTasks(data))
@@ -30,7 +19,6 @@ export function useTasks() {
         }
     }, [])
 
-    // "Tentar novamente", quando a primeira carga falhou (ex.: API desligada).
     async function reload() {
         setIsLoading(true)
         setError(null)
@@ -62,7 +50,6 @@ export function useTasks() {
         })
     }
 
-    /** Devolve true se removeu, para o formulário saber se pode fechar. */
     async function deleteTask(id: number): Promise<boolean> {
         return runListAction(async () => {
             await taskService.remove(id)
@@ -84,7 +71,6 @@ export function useTasks() {
         })
     }
 
-    /** Chamado depois que a API registrou um pomodoro desta tarefa: atualiza o contador na lista. */
     function addFocusSession(taskId: number) {
         setTasks(prev => prev.map(t => t.id === taskId ? {...t, focusSessions: t.focusSessions + 1} : t))
     }

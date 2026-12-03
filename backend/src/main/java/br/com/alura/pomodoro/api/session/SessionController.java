@@ -30,7 +30,6 @@ public class SessionController {
         this.service = service;
     }
 
-    // 201 sem Location: a sessão é um registro histórico, não há GET /sessions/{id} para consultá-la.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Registra um ciclo de foco concluído, opcionalmente ligado a uma tarefa")

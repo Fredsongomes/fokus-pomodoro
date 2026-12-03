@@ -10,10 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Regras de negócio das tarefas. O controller só cuida de HTTP (rotas, status, headers);
- * tudo o que decide "o que acontece com os dados" fica aqui.
- */
 @Service
 public class TaskService {
 
@@ -35,7 +31,6 @@ public class TaskService {
                 ? repository.findAllByOrderByIdAsc()
                 : repository.findByCompletedOrderByIdAsc(completed);
 
-        // Uma consulta só para contar as sessões de todas as tarefas da lista.
         Map<Long, Long> sessions = focusSessionCounter.countByTaskIds(tasks.stream().map(Task::getId).toList());
         return tasks.stream()
                 .map(task -> mapper.toResponse(task, sessions.getOrDefault(task.getId(), 0L)))
@@ -51,17 +46,14 @@ public class TaskService {
     public TaskResponseDTO create(TaskRequestDTO data) {
         Task saved = repository.save(mapper.toEntity(data));
         log.info("Tarefa {} criada", saved.getId());
-        // Tarefa nova ainda não tem sessões.
         return mapper.toResponse(saved, 0);
     }
 
-    // PUT substitui a tarefa inteira: título e status. "completed" ausente vale false.
     @Transactional
     public TaskResponseDTO update(Long id, TaskRequestDTO data) {
         Task task = findEntity(id);
         task.setTitle(data.title());
         task.setCompleted(Boolean.TRUE.equals(data.completed()));
-        // Sem save(): a entidade foi carregada nesta transação, e o JPA grava a mudança no commit.
         return toResponseWithSessions(task);
     }
 
@@ -71,10 +63,6 @@ public class TaskService {
         log.info("Tarefa {} removida", id);
     }
 
-    /**
-     * Remoção em massa: com {@code completed} informado, remove só as tarefas com aquele status
-     * ("limpar concluídas" no front); sem ele, remove todas ("limpar todas").
-     */
     @Transactional
     public void deleteAll(Boolean completed) {
         if (completed == null) {
@@ -87,7 +75,6 @@ public class TaskService {
         log.info("{} tarefas removidas (completed={})", removed, completed);
     }
 
-    /** Usado pelas sessões: lança TaskNotFoundException (404) se a tarefa não existir. */
     @Transactional(readOnly = true)
     public void ensureExists(Long id) {
         if (!repository.existsById(id)) {

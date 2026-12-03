@@ -83,7 +83,6 @@ describe('getErrorMessage', () => {
     })
 })
 
-// Espera a promise falhar e devolve o erro já tipado, para os testes lerem status e mensagem.
 async function captureError(promise: Promise<unknown>): Promise<ApiError> {
     try {
         await promise

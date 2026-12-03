@@ -19,15 +19,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Único ponto que transforma exceções em respostas de erro, sempre no formato RFC 9457
- * ({@code application/problem+json}): {@code type, title, status, detail, instance} e, em
- * falhas de validação, a lista {@code errors: [{field, message}]}.
- * <p>
- * Assim o front trata qualquer erro da API do mesmo jeito: lê {@code detail} para a mensagem
- * geral e {@code errors} para mostrar o problema ao lado de cada campo.
- * Nenhuma resposta expõe mensagem interna, nome de classe ou pilha de execução.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -40,7 +31,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             415, "Tipo de conteúdo não suportado",
             500, "Erro interno");
 
-    // Textos em português para os erros que o próprio Spring MVC detecta (JSON malformado, rota inexistente...).
     private static final Map<Integer, String> DEFAULT_DETAILS = Map.of(
             400, "a requisição não pôde ser interpretada; verifique os dados enviados",
             404, "recurso não encontrado",
@@ -59,14 +49,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
-    // Última barreira: qualquer erro não previsto vira 500 sem detalhes internos; a pilha vai para o log.
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpected(Exception ex, HttpServletRequest request) {
         log.error("Erro inesperado em {} {}", request.getMethod(), request.getRequestURI(), ex);
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "erro interno no servidor");
     }
 
-    // @Valid falhou: devolve a lista de campos inválidos, em ordem estável.
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
                                                                   HttpHeaders headers, HttpStatusCode status,
@@ -82,7 +70,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.badRequest().body(problem);
     }
 
-    // Erros padrão do Spring MVC chegam aqui com texto em inglês: troca o corpo por um equivalente em português.
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
                                                              HttpStatusCode statusCode, WebRequest request) {
@@ -101,7 +88,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    /** Item da lista "errors" em falhas de validação. */
     public record FieldErrorResponse(String field, String message) {
     }
 }

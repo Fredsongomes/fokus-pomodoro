@@ -1,13 +1,11 @@
 {
   "compilerOptions": {
-    /* Linguagem e ambiente */
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "useDefineForClassFields": true,
     "jsx": "react-jsx",
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
 
-    /* Módulos (modo bundler — o Vite é quem resolve e transpila) */
     "module": "ESNext",
     "moduleResolution": "bundler",
     "moduleDetection": "force",
@@ -17,7 +15,6 @@
     "isolatedModules": true,
     "noEmit": true,
 
-    /* Checagem de tipos */
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

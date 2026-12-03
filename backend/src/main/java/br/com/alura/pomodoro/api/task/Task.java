@@ -7,12 +7,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/**
- * Tarefa que a pessoa executa durante os ciclos de foco.
- * <p>
- * A tabela é criada pelo Flyway (db/migration/V1__create_task_table.sql); o Hibernate só
- * confere, ao subir, se esta classe bate com ela (ddl-auto=validate).
- */
 @Entity
 @Table(name = "task")
 public class Task {
@@ -28,7 +22,6 @@ public class Task {
     private Boolean completed;
 
     protected Task() {
-        // exigido pelo JPA
     }
 
     public Task(String title, Boolean completed) {

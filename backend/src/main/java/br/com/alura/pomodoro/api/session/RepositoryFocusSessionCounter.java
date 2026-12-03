@@ -7,7 +7,6 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Implementação do contrato que o TaskService usa para mostrar quantos pomodoros cada tarefa recebeu. */
 @Component
 class RepositoryFocusSessionCounter implements FocusSessionCounter {
 

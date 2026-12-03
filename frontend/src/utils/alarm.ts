@@ -1,7 +1,3 @@
-/**
- * Toca um bipe curto quando o ciclo termina, gerado pela Web Audio API (sem arquivo de áudio).
- * Em ambientes sem áudio (testes no jsdom, navegador bloqueando som) simplesmente não toca.
- */
 export function playAlarm() {
     const AudioContextClass = globalThis.AudioContext
     if (!AudioContextClass) {
@@ -20,6 +16,5 @@ export function playAlarm() {
         oscillator.stop(audio.currentTime + 1.2)
         oscillator.onended = () => audio.close()
     } catch {
-        // sem som: o aviso visual (timer resetado e contador atualizado) já basta
     }
 }

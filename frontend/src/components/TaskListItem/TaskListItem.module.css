@@ -53,7 +53,6 @@
     cursor: not-allowed;
 }
 
-/* O título virou um botão (para escolher a tarefa em andamento): tira a aparência padrão de botão. */
 button.description {
     text-align: left;
     background: none;

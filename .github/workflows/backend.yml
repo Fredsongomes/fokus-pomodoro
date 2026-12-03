@@ -1,6 +1,5 @@
 name: Back-end
 
-# Só roda quando algo do back-end (ou este workflow) muda
 on:
   push:
     branches: [main]
@@ -25,5 +24,4 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
-      # O runner do GitHub já tem Docker: os testes de integração sobem o PostgreSQL com Testcontainers.
       - run: ./mvnw -B verify

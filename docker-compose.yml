@@ -1,9 +1,3 @@
-# Fokus Pomodoro completo com um comando:
-#   web       Nginx: serve o React em http://localhost:3000 e repassa /api para a API (mesma origem, sem CORS)
-#   api       Spring Boot em http://localhost:8080/api (Swagger em /api/swagger-ui.html)
-#   postgres  PostgreSQL 16, com os dados num volume
-#
-# Uso: cp .env.example .env && docker compose up --build
 services:
   postgres:
     image: postgres:16
@@ -13,7 +7,6 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina a variavel de ambiente DB_PASSWORD (veja o .env.example)}
     ports:
-      # Exposto no host só para rodar a API fora do Docker (IDE, ./mvnw) ou abrir o banco num cliente.
       - "${DB_PORT:-5432}:5432"
     volumes:
       - fokus-db:/var/lib/postgresql/data
@@ -27,12 +20,10 @@ services:
     build: ./backend
     restart: unless-stopped
     environment:
-      # Dentro da rede do compose, o banco é acessado pelo nome do serviço, não por localhost.
       DB_URL: jdbc:postgresql://postgres:5432/pomodoro
       DB_USERNAME: postgres
       DB_PASSWORD: ${DB_PASSWORD}
     ports:
-      # Exposta no host para o Swagger e para o front em modo dev (npm run dev).
       - "${API_PORT:-8080}:8080"
     depends_on:
       postgres:

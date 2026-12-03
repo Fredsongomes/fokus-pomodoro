@@ -1,6 +1,5 @@
 name: Front-end
 
-# Só roda quando algo do front-end (ou este workflow) muda
 on:
   push:
     branches: [main]

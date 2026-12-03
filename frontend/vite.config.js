@@ -4,7 +4,6 @@ import babel from '@rolldown/plugin-babel'
 import { loadEnv } from 'vite'
 import { defineConfig, configDefaults } from 'vitest/config'
 
-// https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
@@ -14,8 +13,6 @@ export default defineConfig(({ mode }) => {
       babel({ presets: [reactCompilerPreset()] })
     ],
     server: {
-      // Mesma origem em desenvolvimento: o navegador chama localhost:5173/api/... e o Vite repassa à API.
-      // Por isso a API não precisa de CORS. Se a API estiver em outra porta, use VITE_API_PROXY_TARGET.
       proxy: {
         '/api': env.VITE_API_PROXY_TARGET || 'http://localhost:8080',
       },

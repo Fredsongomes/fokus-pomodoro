@@ -1,11 +1,5 @@
 import type {FocusSession, Task} from '../types'
 
-/**
- * Uma "API de mentira" em memória, que responde como o back-end Java (mesmas rotas, status e
- * formato de erro RFC 9457). Substitui o fetch global nos testes da tela: assim os testes exercitam
- * o caminho completo componente -> hook -> service -> fetch, sem precisar do Spring rodando.
- */
-/** Tarefa inicial: focusSessions é opcional (padrão 0). */
 type InitialTask = Omit<Task, 'id' | 'focusSessions'> & {focusSessions?: number}
 
 export function installFakeApi(initialTasks: InitialTask[] = []) {
@@ -21,7 +15,6 @@ export function installFakeApi(initialTasks: InitialTask[] = []) {
     const problem = (status: number, detail: string, errors?: {field: string, message: string}[]) =>
         json(status, {status, detail, ...(errors ? {errors} : {})}, 'application/problem+json')
 
-    // Mesma regra do TaskRequestDTO: título obrigatório, de 3 a 100 caracteres.
     const validate = (title: unknown) => {
         if (typeof title !== 'string' || title.trim().length === 0) {
             return problem(400, 'um ou mais campos são inválidos', [{field: 'title', message: 'O título é obrigatório'}])
@@ -75,7 +68,6 @@ export function installFakeApi(initialTasks: InitialTask[] = []) {
             }
         }
 
-        // Sessões de foco (SessionController).
         if (url.pathname === '/api/sessions' && method === 'POST') {
             if (!Number.isInteger(body.durationSeconds) || body.durationSeconds <= 0) {
                 return problem(400, 'um ou mais campos são inválidos',
@@ -93,7 +85,6 @@ export function installFakeApi(initialTasks: InitialTask[] = []) {
             return json(201, session)
         }
         if (url.pathname === '/api/sessions/summary' && method === 'GET') {
-            // A API falsa considera todas as sessões como sendo de hoje.
             return json(200, {
                 date: url.searchParams.get('date'),
                 focusSessions: sessions.length,
@@ -108,15 +99,12 @@ export function installFakeApi(initialTasks: InitialTask[] = []) {
 
     return {
         fetchMock,
-        /** Tarefas como estão "no banco" da API falsa. */
         get tasks() {
             return tasks
         },
-        /** Sessões registradas na API falsa. */
         get sessions() {
             return sessions
         },
-        /** Simula a API desligada: o fetch falha antes de chegar ao servidor. */
         setOffline(value: boolean) {
             offline = value
         },

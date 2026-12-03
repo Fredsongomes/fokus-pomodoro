@@ -1,6 +1,5 @@
 import {taskService} from './taskService'
 
-// Confere que cada função chama o endpoint certo do TaskController, com o método e o corpo esperados.
 describe('taskService', () => {
     let fetchMock: ReturnType<typeof vi.fn>
 

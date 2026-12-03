@@ -16,19 +16,19 @@
 
 ---
 
-## 📌 Sobre o projeto
+## Sobre o projeto
 
 O **Fokus** ajuda a manter o foco com a Técnica Pomodoro: ciclos de 25 minutos de foco intercalados com pausas. Você escolhe a tarefa em andamento, o timer roda no navegador e, a cada ciclo de foco concluído, a sessão é salva na API. Assim o app mostra quantos pomodoros cada tarefa recebeu e o total do dia.
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 - **Timer Pomodoro**: Foco (25 min), Descanso curto (5 min) e Descanso longo (15 min); em 00:00 o timer para, volta ao início e toca um aviso
 - **Tarefas**: criar, editar, concluir, remover, limpar concluídas ou todas, com validação igual no front e na API
 - **Tarefa em andamento**: a tarefa escolhida recebe o próximo pomodoro
-- **Sessões de foco**: cada ciclo de foco concluído é salvo; contador 🍅 por tarefa e resumo "Hoje: N pomodoros · M min de foco"
+- **Sessões de foco**: cada ciclo de foco concluído é salvo; contador de pomodoros por tarefa e resumo "Hoje: N pomodoros · M min de foco"
 - **Erros tratados**: mensagens da API (RFC 9457) aparecem na tela; com a API fora do ar, aviso e botão "Tentar novamente"
 
-## 🏗️ Como funciona
+## Como funciona
 
 ```
 Navegador ──/api/...──▶ Vite (dev) ou Nginx (Docker) ──▶ Spring Boot ──▶ PostgreSQL
@@ -41,7 +41,7 @@ Navegador ──/api/...──▶ Vite (dev) ou Nginx (Docker) ──▶ Spring 
 
 Cada parte tem um README com mais detalhes: **[backend/](backend/README.md)** (endpoints, erros, variáveis de ambiente) e **[frontend/](frontend/README.md)**.
 
-## 🚀 Como rodar
+## Como rodar
 
 ### Tudo pelo Docker (recomendado)
 
@@ -71,7 +71,7 @@ npm install
 npm run dev     # http://localhost:5173 (o proxy do Vite repassa /api para a API)
 ```
 
-## ✅ Testes
+## Testes
 
 | Parte | Comando | O que roda |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ npm run dev     # http://localhost:5173 (o proxy do Vite repassa /api para a API
 
 O **GitHub Actions** roda os dois a cada push e pull request (`.github/workflows/`).
 
-## 📁 Estrutura
+## Estrutura
 
 ```
 fokus-pomodoro/
@@ -91,7 +91,7 @@ fokus-pomodoro/
 └── .env.example
 ```
 
-## 👤 Autor
+## Autor
 
 Feito por **Fredson Gomes**.
 

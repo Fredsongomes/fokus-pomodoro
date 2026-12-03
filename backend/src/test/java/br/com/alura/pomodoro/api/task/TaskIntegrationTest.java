@@ -23,16 +23,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Contrato HTTP de /tasks, ponta a ponta: requisição → controller → service → PostgreSQL → resposta.
- * É exatamente o que o front consome, então se um destes testes quebra, o front quebra junto.
- */
 class TaskIntegrationTest extends IntegrationTest {
 
     @Autowired
     private TaskRepository repository;
 
-    // Cada teste começa com a tabela vazia: os testes de "limpar" e de listagem dependem disso.
     @BeforeEach
     void cleanDatabase() {
         repository.deleteAllInBatch();
@@ -47,9 +42,7 @@ class TaskIntegrationTest extends IntegrationTest {
                 .andExpect(header().string("Location", matchesPattern(".*/tasks/\\d+$")))
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.title").value("Estudar Spring Boot"))
-                // "completed" não enviado: vale false
                 .andExpect(jsonPath("$.completed").value(false))
-                // tarefa nova ainda não tem sessões de foco
                 .andExpect(jsonPath("$.focusSessions").value(0));
 
         assertThat(repository.count()).isEqualTo(1);
@@ -83,7 +76,6 @@ class TaskIntegrationTest extends IntegrationTest {
 
     @Test
     void create_withTitleAt100Characters_isAccepted() throws Exception {
-        // O limite do DTO (100) e a coluna do banco (VARCHAR(100)) precisam concordar.
         mvc.perform(post("/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(Map.of("title", "a".repeat(100)))))
@@ -221,7 +213,6 @@ class TaskIntegrationTest extends IntegrationTest {
         assertThat(repository.count()).isZero();
     }
 
-    // Cria pela própria API (e não pelo repository) para exercitar o mesmo caminho do front.
     private long createTask(String title, boolean completed) throws Exception {
         MvcResult result = mvc.perform(post("/tasks")
                         .contentType(MediaType.APPLICATION_JSON)

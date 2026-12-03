@@ -20,7 +20,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Contrato HTTP de /sessions e a ligação das sessões com as tarefas, contra o PostgreSQL real. */
 class SessionIntegrationTest extends IntegrationTest {
 
     private static final String ZONE = "America/Sao_Paulo";
@@ -82,7 +81,6 @@ class SessionIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.errors[0].field").value("durationSeconds"))
                 .andExpect(jsonPath("$.errors[0].message").value("A duração deve ser maior que zero"));
 
-        // Sem durationSeconds no corpo:
         Map<String, Object> withoutDuration = new HashMap<>();
         withoutDuration.put("taskId", null);
         mvc.perform(post("/sessions")
@@ -151,7 +149,6 @@ class SessionIntegrationTest extends IntegrationTest {
 
         mvc.perform(delete("/tasks/{id}", taskId)).andExpect(status().isNoContent());
 
-        // ON DELETE SET NULL: a sessão fica, sem tarefa, e continua contando no dia.
         assertThat(sessionRepository.findAll())
                 .singleElement()
                 .satisfies(session -> assertThat(session.getTaskId()).isNull());

@@ -8,7 +8,6 @@ interface TextareaProps {
     minLength?: number
     maxLength?: number
     defaultValue?: string
-    /** id do elemento com a mensagem de erro; marca o campo como inválido para leitores de tela. */
     errorId?: string
 }
 

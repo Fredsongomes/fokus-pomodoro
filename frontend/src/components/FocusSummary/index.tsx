@@ -1,7 +1,6 @@
 import styles from './FocusSummary.module.css'
 import type {SessionSummary} from '../../types'
 
-/** "Hoje: 3 pomodoros · 75 min de foco", com os números vindos da API. */
 export function FocusSummary({summary}: {summary: SessionSummary | null}) {
     if (!summary) {
         return null

@@ -1,6 +1,4 @@
-# Arquivos da raiz do monorepo (cada app tem o próprio .gitignore em backend/ e frontend/)
 .env
 .idea/
 .vscode/
 *.log
-.claude/

@@ -9,13 +9,6 @@ import jakarta.persistence.Table;
 
 import java.time.Instant;
 
-/**
- * Um ciclo de foco concluído. O timer roda no navegador; quando o "Foco" chega a 00:00,
- * o front registra a sessão aqui (POST /sessions).
- * <p>
- * Guarda só o id da tarefa (e não a entidade Task): a funcionalidade de sessões não precisa
- * carregar tarefas, e a chave estrangeira no banco (V2__...) garante que o id existe.
- */
 @Entity
 @Table(name = "pomodoro_session")
 public class PomodoroSession {
@@ -34,7 +27,6 @@ public class PomodoroSession {
     private Instant completedAt;
 
     protected PomodoroSession() {
-        // exigido pelo JPA
     }
 
     public PomodoroSession(Long taskId, Integer durationSeconds, Instant completedAt) {
