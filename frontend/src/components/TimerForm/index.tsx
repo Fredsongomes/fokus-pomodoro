@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react'
-import styles from './TimeForm.module.css'
+import styles from './TimerForm.module.css'
 
 export function TimerForm({children}: {children: ReactNode}) {
     return (

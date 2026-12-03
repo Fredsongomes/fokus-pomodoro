@@ -1,38 +1,38 @@
+import {Activity, useActionState, useEffect, useState} from 'react'
+import {Alert} from './components/Alert'
+import {Banner} from './components/Banner'
+import {Button} from './components/Button'
+import {CurrentTask} from './components/CurrentTask'
+import {FocusSummary} from './components/FocusSummary'
+import {HeaderFokus} from './components/HeaderFokus'
+import {IconAddCircle} from './components/Icons/IconAddCircle'
+import {IconCheck} from './components/Icons/IconCheck'
+import {IconClose} from './components/Icons/IconClose'
+import {IconDeleteOutline} from './components/Icons/IconDeleteOutline'
+import {IconPause} from './components/Icons/IconPause'
+import {IconPlay} from './components/Icons/IconPlay'
+import {IconSave} from './components/Icons/IconSave'
+import {MainContent} from './components/MainContent'
+import {MusicToggle} from './components/MusicToggle'
 import {PageLayout} from './components/PageLayout'
-import {HeaderFokus} from "./components/HeaderFokus/index";
-import {Banner} from "./components/Banner/index";
-import {MainContent} from "./components/MainContent/index";
-import {TimerCard} from "./components/TimerCard/index";
-import {TimerTabs} from "./components/TimerTabs/index";
-import {TimerTab} from "./components/TimerTab/index";
-import {TimerDisplay} from "./components/TimerDisplay/index";
-import {MusicToggle} from "./components/MusicToggle/index";
-import {TimerForm} from "./components/TimerForm/index";
-import {Button} from "./components/Button/index";
-import {TaskBoard} from "./components/TaskBoard/index";
-import {CurrentTask} from "./components/CurrentTask/index";
-import {TaskBoardHeader} from "./components/TaskBoardHeader/index";
-import {TaskMenu} from "./components/TaskMenu/index";
-import {TaskMenuItem} from "./components/TaskMenuItem/index";
-import {TaskList} from "./components/TaskList/index";
-import {TaskListItem} from "./components/TaskListItem/index";
-import {TaskForm} from "./components/TaskForm/index";
-import {SiteFooter} from "./components/SiteFooter/index";
-import { IconPlay } from './components/Icons/IconPlay';
-import { IconPause } from './components/Icons/IconPause';
-import { IconCheck } from './components/Icons/IconCheck';
-import { IconDeleteOutline } from './components/Icons/IconDeleteOutline';
-import { IconAddCircle } from './components/Icons/IconAddCircle';
-import { IconClose } from './components/Icons/IconClose';
-import { IconSave } from './components/Icons/IconSave';
-import {Alert} from "./components/Alert/index";
-import {Activity, useActionState, useEffect, useState} from 'react';
-import type {FokusMode, Task} from './types';
-import {useTasks} from './hooks/useTasks';
-import {getErrorMessage} from './services/api';
-import {useSessions} from './hooks/useSessions';
-import {playAlarm} from './utils/alarm';
-import {FocusSummary} from './components/FocusSummary/index';
+import {SiteFooter} from './components/SiteFooter'
+import {TaskBoard} from './components/TaskBoard'
+import {TaskBoardHeader} from './components/TaskBoardHeader'
+import {TaskForm} from './components/TaskForm'
+import {TaskList} from './components/TaskList'
+import {TaskListItem} from './components/TaskListItem'
+import {TaskMenu} from './components/TaskMenu'
+import {TaskMenuItem} from './components/TaskMenuItem'
+import {TimerCard} from './components/TimerCard'
+import {TimerDisplay} from './components/TimerDisplay'
+import {TimerForm} from './components/TimerForm'
+import {TimerTab} from './components/TimerTab'
+import {TimerTabs} from './components/TimerTabs'
+import {useSessions} from './hooks/useSessions'
+import {useTasks} from './hooks/useTasks'
+import {getErrorMessage} from './services/api'
+import type {FokusMode, Task} from './types'
+import {playAlarm} from './utils/alarm'
 
 function formatTimer(seconds: number) {
     const date = new Date(seconds * 1000)
@@ -44,7 +44,14 @@ function formatTimer(seconds: number) {
     })
 }
 
-const context = {
+type TimerModeContent = {
+    title: string
+    highlight: string
+    imageUrl: string
+    totalSeconds: number
+}
+
+const timerModes: Record<FokusMode, TimerModeContent> = {
     'focus': {
         title: 'Otimize sua produtividade,',
         highlight: 'mergulhe no que importa',
@@ -68,7 +75,7 @@ const context = {
 function App() {
     const [mode, setMode] = useState<FokusMode>('focus')
 
-    const [remainingSeconds, setRemainingSeconds] = useState<number>(context[mode].totalSeconds)
+    const [remainingSeconds, setRemainingSeconds] = useState<number>(timerModes[mode].totalSeconds)
 
     const [isTimerStarted, setIsTimerStarted] = useState<boolean>(false)
 
@@ -104,11 +111,11 @@ function App() {
             return
         }
         setIsTimerStarted(false)
-        setRemainingSeconds(context[mode].totalSeconds)
+        setRemainingSeconds(timerModes[mode].totalSeconds)
         playAlarm()
         if (mode === 'focus') {
             const taskId = activeTask?.id ?? null
-            recordFocusSession(taskId, context.focus.totalSeconds)
+            recordFocusSession(taskId, timerModes.focus.totalSeconds)
                 .then(ok => ok && taskId !== null && addFocusSession(taskId))
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -150,7 +157,7 @@ function App() {
 
     function changeMode(newMode: FokusMode) {
         setMode(newMode)
-        setRemainingSeconds(context[newMode].totalSeconds)
+        setRemainingSeconds(timerModes[newMode].totalSeconds)
         setIsTimerStarted(false)
     }
 
@@ -191,9 +198,9 @@ function App() {
             <HeaderFokus/>
             <MainContent>
                 <Banner
-                    title={context[mode].title}
-                    highlight={context[mode].highlight}
-                    imageUrl={context[mode].imageUrl}
+                    title={timerModes[mode].title}
+                    highlight={timerModes[mode].highlight}
+                    imageUrl={timerModes[mode].imageUrl}
                 />
                 <TimerCard>
                     <TimerTabs>

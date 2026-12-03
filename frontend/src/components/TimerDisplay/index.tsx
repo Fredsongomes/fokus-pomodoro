@@ -1,4 +1,4 @@
-import styles from './timerDisplay.module.css'
+import styles from './TimerDisplay.module.css'
 
 export function TimerDisplay({time}: {time: string}) {
 
