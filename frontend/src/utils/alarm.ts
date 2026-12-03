@@ -16,5 +16,6 @@ export function playAlarm() {
         oscillator.stop(audio.currentTime + 1.2)
         oscillator.onended = () => audio.close()
     } catch {
+        // Navegador sem áudio disponível: o ciclo termina sem o bipe.
     }
 }

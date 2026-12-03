@@ -56,6 +56,7 @@ async function toApiError(response: Response): Promise<ApiError> {
     try {
         problem = await response.json()
     } catch {
+        // Corpo vazio ou fora do formato JSON: usa a mensagem padrão.
     }
 
     if (!problem.detail && response.status >= 500) {
