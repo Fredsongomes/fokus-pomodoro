@@ -23,7 +23,9 @@ O projeto resolve um problema comum: a dificuldade de manter o foco e organizar 
 ## ✨ Funcionalidades Principais
 
 - **Timer Pomodoro** com três modos: Foco (25 min), Descanso curto (5 min) e Descanso longo (15 min)
-- **Iniciar / pausar** o timer a qualquer momento
+- **Iniciar / pausar** o timer a qualquer momento; em 00:00 ele para, volta ao tempo do modo e toca um aviso
+- **Tarefa em andamento**: clique no título de uma tarefa para escolher quem recebe o próximo pomodoro
+- **Sessões de foco salvas na API**: cada ciclo de Foco concluído é registrado, com contador 🍅 por tarefa e o resumo "Hoje: N pomodoros · M min de foco"
 - **Tema e banner dinâmicos**: cores, imagem e mensagem mudam conforme o modo ativo
 - **Música lo-fi** opcional durante as sessões
 - **Lista de tarefas (CRUD)**: adicionar, editar, excluir e marcar como concluída
@@ -83,7 +85,9 @@ Os testes **não precisam da API rodando**: `src/test/fakeApi.ts` substitui o `f
 | --- | --- |
 | `services/api.test.ts` | O cliente HTTP: URL `/api`, JSON, 204, erro RFC 9457 → mensagem, API fora do ar |
 | `services/taskService.test.ts` | Cada função chama o endpoint certo, com o método e o corpo esperados |
+| `services/sessionService.test.ts` | `POST /api/sessions` e o resumo de hoje com a data local e o fuso do navegador |
 | `App.test.tsx` | A tela inteira: carregar, criar, editar, concluir, deletar, limpar, erro de validação e API fora do ar |
+| `App.sessions.test.tsx` | Tarefa em andamento e fim do ciclo (relógio simulado): reseta o timer, registra a sessão, atualiza os contadores; pausa não registra |
 
 ### Outros scripts
 
@@ -107,11 +111,14 @@ frontend/
 │   │   ├── TaskForm/        # Formulário de criação/edição (mostra o erro da API)
 │   │   └── ...
 │   ├── hooks/
-│   │   └── useTasks.ts      # Estado das tarefas sincronizado com a API
+│   │   ├── useTasks.ts      # Estado das tarefas sincronizado com a API
+│   │   └── useSessions.ts   # Resumo do dia e registro de cada pomodoro concluído
 │   ├── services/
 │   │   ├── api.ts           # fetch centralizado: /api, JSON e erros (ApiError)
-│   │   └── taskService.ts   # Uma função por endpoint de /api/tasks
+│   │   ├── taskService.ts   # Uma função por endpoint de /api/tasks
+│   │   └── sessionService.ts # POST /api/sessions e o resumo do dia
 │   ├── test/fakeApi.ts      # API em memória para os testes
+│   ├── utils/alarm.ts       # Bipe de fim de ciclo (Web Audio, sem arquivo)
 │   ├── App.tsx              # Componente raiz: timer e ligação da tela com o useTasks
 │   ├── types.ts             # Tipos compartilhados (FokusMode, Task)
 │   └── main.tsx             # Ponto de entrada da aplicação

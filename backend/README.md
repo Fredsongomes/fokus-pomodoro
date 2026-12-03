@@ -1,7 +1,7 @@
 <h1 align="center">Pomodoro API</h1>
 
 <p align="center">
-  Back-end do <strong>Fokus Pomodoro</strong>: API REST das tarefas (e, em breve, das sessões de foco) consumida pelo front React em <a href="../frontend">frontend/</a>.
+  Back-end do <strong>Fokus Pomodoro</strong>: API REST das tarefas e das sessões de foco consumida pelo front React em <a href="../frontend">frontend/</a>.
 </p>
 
 <p align="center">
@@ -32,6 +32,7 @@ Projeto desenvolvido durante meus estudos de Back-End com Java e Spring Boot na 
 - **Validação** do título com mensagens de erro em português
 - **Erros padronizados** no formato RFC 9457 (Problem Details)
 - **Limpeza em massa**: remover as concluídas ou todas de uma vez
+- **Sessões de foco**: registro de cada pomodoro concluído, contagem por tarefa e resumo do dia por fuso horário
 - **Respostas HTTP semânticas**: `201` com header `Location`, `204` na remoção e `404` para tarefa inexistente
 - **Documentação interativa** com Swagger / OpenAPI
 - **Migrations com Flyway** e **testes de integração** com Testcontainers
@@ -102,6 +103,8 @@ Precisa do **Docker aberto**: os testes de integração sobem um PostgreSQL desc
 | --- | --- |
 | `TaskServiceTest` | Regras do service com o repository simulado (Mockito), sem banco |
 | `TaskIntegrationTest` | O contrato HTTP de `/tasks` ponta a ponta: status, corpo, erros e o que ficou gravado |
+| `SessionServiceTest` | Regras das sessões com relógio fixo (o caso das 22h30 em São Paulo) |
+| `SessionIntegrationTest` | `/sessions` ponta a ponta, contagem por tarefa e sessão mantida ao remover a tarefa |
 | `PomodoroApiApplicationTests` | A aplicação sobe: Flyway cria as tabelas e as entidades batem com elas |
 
 ## 📚 Endpoints
@@ -117,6 +120,8 @@ Todas as rotas ficam sob `/api` (ex.: `http://localhost:8080/api/tasks`). A docu
 | `DELETE` | `/tasks/{id}` | Remove uma tarefa | `204` / `404` |
 | `DELETE` | `/tasks?completed=true` | Remove as tarefas concluídas | `204` |
 | `DELETE` | `/tasks` | Remove todas as tarefas | `204` |
+| `POST` | `/sessions` | Registra um ciclo de foco concluído (`taskId` opcional, `durationSeconds`) | `201` / `404` |
+| `GET` | `/sessions/summary?date=&zone=` | Resumo de um dia no fuso informado: pomodoros e segundos de foco | `200` / `400` |
 
 ### Exemplo
 
@@ -125,10 +130,27 @@ Todas as rotas ficam sob `/api` (ex.: `http://localhost:8080/api/tasks`). A docu
 { "title": "Estudar Spring Boot", "completed": false }
 
 // 201 Created  (Location: /api/tasks/1)
-{ "id": 1, "title": "Estudar Spring Boot", "completed": false }
+{ "id": 1, "title": "Estudar Spring Boot", "completed": false, "focusSessions": 0 }
 ```
 
-O campo `completed` é opcional; quando não é enviado, vale `false`. O `PUT` substitui a tarefa inteira.
+O campo `completed` é opcional; quando não é enviado, vale `false`. O `PUT` substitui a tarefa inteira. `focusSessions` (só na resposta) diz quantos pomodoros de foco a tarefa já recebeu.
+
+### Sessões de foco
+
+O timer roda no navegador. Quando um ciclo de **Foco** chega a 00:00, o front registra a sessão:
+
+```jsonc
+// POST /api/sessions
+{ "taskId": 1, "durationSeconds": 1500 }
+
+// 201 Created  (o horário é definido pelo servidor)
+{ "id": 1, "taskId": 1, "durationSeconds": 1500, "completedAt": "2026-12-03T00:59:53Z" }
+
+// GET /api/sessions/summary?date=2026-12-02&zone=America/Sao_Paulo
+{ "date": "2026-12-02", "focusSessions": 1, "focusSeconds": 1500 }
+```
+
+O **fuso horário** importa: 22h em São Paulo já é o dia seguinte em UTC. Por isso o front envia a data local e o fuso, e o servidor converte o dia num intervalo `[início, fim)` antes de consultar o banco. Se a tarefa for removida, as sessões dela continuam contando no resumo (`ON DELETE SET NULL`).
 
 ### Erros (RFC 9457 – Problem Details)
 
@@ -162,9 +184,13 @@ backend/
 │   │   ├── TaskService       # Regras de negócio e transações
 │   │   ├── TaskRepository    # Acesso a dados (Spring Data JPA)
 │   │   ├── TaskMapper        # Entidade <-> DTO
-│   │   └── TaskNotFoundException
+│   │   ├── TaskNotFoundException
+│   │   └── FocusSessionCounter # contrato: quantos pomodoros cada tarefa recebeu
+│   ├── session/              # Funcionalidade "sessões de foco" (mesma organização de task/)
+│   │   ├── PomodoroSession, SessionController, SessionService, PomodoroSessionRepository
+│   │   └── RepositoryFocusSessionCounter  # implementa o FocusSessionCounter de task/
 │   ├── shared/exception/     # GlobalExceptionHandler (erros RFC 9457)
-│   ├── config/               # OpenAPI e rota inicial
+│   ├── config/               # OpenAPI, Clock e rota inicial
 │   └── PomodoroApiApplication.java
 ├── src/main/resources/
 │   ├── application.properties

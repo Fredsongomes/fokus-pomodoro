@@ -39,7 +39,7 @@ describe('App: lista de tarefas integrada à API', () => {
         await user.click(screen.getByRole('button', {name: /salvar/i}))
 
         expect(await within(taskList()).findByText('Escrever testes')).toBeInTheDocument()
-        expect(api.tasks).toEqual([{id: 1, title: 'Escrever testes', completed: false}])
+        expect(api.tasks).toEqual([{id: 1, title: 'Escrever testes', completed: false, focusSessions: 0}])
         expect(screen.getByRole('button', {name: /adicionar nova tarefa/i})).toBeInTheDocument()
     })
 

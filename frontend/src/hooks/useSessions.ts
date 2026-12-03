@@ -15,7 +15,8 @@ export function useSessions() {
         let ignore = false
         sessionService.todaySummary()
             .then(data => !ignore && setSummary(data))
-            .catch(e => !ignore && setError(getErrorMessage(e)))
+            // Sem resumo, o contador só não aparece: o aviso de "API fora do ar" já vem da lista de tarefas.
+            .catch(() => !ignore && setSummary(null))
         return () => {
             ignore = true
         }

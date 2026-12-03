@@ -29,7 +29,7 @@ describe('taskService', () => {
     })
 
     it('update: PUT /api/tasks/{id} com a tarefa inteira', async () => {
-        await taskService.update({id: 7, title: 'Revisar', completed: true})
+        await taskService.update({id: 7, title: 'Revisar', completed: true, focusSessions: 2})
         expect(lastCall()).toEqual({url: '/api/tasks/7', method: 'PUT', body: {title: 'Revisar', completed: true}})
     })
 
