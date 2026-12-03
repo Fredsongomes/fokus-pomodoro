@@ -21,9 +21,7 @@
 
 ## 📌 Sobre o Projeto
 
-A **Pomodoro API** é uma API REST para criar, listar, filtrar, atualizar e remover as tarefas que o usuário vai executar durante os ciclos de foco da Técnica Pomodoro.
-
-Projeto desenvolvido durante meus estudos de Back-End com Java e Spring Boot na Alura, com foco em boas práticas de API REST: DTOs, validação de entrada, tratamento global de erros, status HTTP corretos e documentação com Swagger.
+A **Pomodoro API** é uma API REST para criar, listar, filtrar, atualizar e remover as tarefas que o usuário vai executar durante os ciclos de foco da Técnica Pomodoro, e para registrar cada ciclo de foco concluído.
 
 ## ✨ Funcionalidades
 
