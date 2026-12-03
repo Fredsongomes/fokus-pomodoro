@@ -1,4 +1,11 @@
 .env
+.env.*
+!.env.example
+
+estudo/
+
 .idea/
 .vscode/
+.DS_Store
+Thumbs.db
 *.log
