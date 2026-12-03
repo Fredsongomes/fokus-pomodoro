@@ -36,7 +36,7 @@ Projeto desenvolvido durante meus estudos de Back-End com Java e Spring Boot na 
 - **Respostas HTTP semânticas**: `201` com header `Location`, `204` na remoção e `404` para tarefa inexistente
 - **Documentação interativa** com Swagger / OpenAPI
 - **Migrations com Flyway** e **testes de integração** com Testcontainers
-- **Docker Compose** (na raiz) sobe o banco e a API com um comando
+- **Docker Compose** (na raiz) sobe o banco, a API e o front com um comando
 
 ## 🛠️ Tecnologias & Ferramentas
 

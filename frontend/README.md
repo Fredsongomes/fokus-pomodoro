@@ -45,7 +45,7 @@ O projeto resolve um problema comum: a dificuldade de manter o foco e organizar 
 
 ## 🚀 Como rodar
 
-Este é o front-end do monorepo **Fokus Pomodoro**. As tarefas ficam na API Java (pasta [`backend/`](../backend)), então **suba a API primeiro** (veja o [README principal](../README.md)).
+Este é o front-end do monorepo **Fokus Pomodoro**. No Docker ele é servido por um Nginx (`Dockerfile` + `nginx.conf`), que também repassa `/api` para a API. As tarefas ficam na API Java (pasta [`backend/`](../backend)), então **suba a API primeiro** (veja o [README principal](../README.md)).
 
 ### Pré-requisitos
 

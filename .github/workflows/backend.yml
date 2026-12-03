@@ -1,0 +1,29 @@
+name: Back-end
+
+# Só roda quando algo do back-end (ou este workflow) muda
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+
+jobs:
+  testes:
+    name: Testes e build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # O runner do GitHub já tem Docker: os testes de integração sobem o PostgreSQL com Testcontainers.
+      - run: ./mvnw -B verify

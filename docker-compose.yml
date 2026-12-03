@@ -1,9 +1,9 @@
-# Fokus Pomodoro: banco + API com um comando.
-#   postgres  PostgreSQL 16, com os dados num volume
+# Fokus Pomodoro completo com um comando:
+#   web       Nginx: serve o React em http://localhost:3000 e repassa /api para a API (mesma origem, sem CORS)
 #   api       Spring Boot em http://localhost:8080/api (Swagger em /api/swagger-ui.html)
+#   postgres  PostgreSQL 16, com os dados num volume
 #
 # Uso: cp .env.example .env && docker compose up --build
-# O front roda à parte com "npm run dev" (pasta frontend/) e chama a API pelo proxy do Vite.
 services:
   postgres:
     image: postgres:16
@@ -32,10 +32,19 @@ services:
       DB_USERNAME: postgres
       DB_PASSWORD: ${DB_PASSWORD}
     ports:
+      # Exposta no host para o Swagger e para o front em modo dev (npm run dev).
       - "${API_PORT:-8080}:8080"
     depends_on:
       postgres:
         condition: service_healthy
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-3000}:80"
 
 volumes:
   fokus-db:
