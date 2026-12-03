@@ -1,99 +1,110 @@
-<h1 align="center">Fokus Pomodoro</h1>
+# Fokus Pomodoro
 
-<p align="center">
-  App Pomodoro full stack: timer de foco e pausas, tarefas e histórico de sessões de foco.<br/>
-  Front-end em <strong>React</strong> + back-end em <strong>Java / Spring Boot</strong> + <strong>PostgreSQL</strong>.
-</p>
+Aplicação **Pomodoro full stack**: timer de foco e pausas, lista de tarefas e histórico das sessões de foco, com front-end em React e API em Java com Spring Boot.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 25" />
-  <img src="https://img.shields.io/badge/Spring_Boot-4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 4" />
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
-</p>
+## Tecnologias
 
----
-
-## Sobre o projeto
-
-O **Fokus** ajuda a manter o foco com a Técnica Pomodoro: ciclos de 25 minutos de foco intercalados com pausas. Você escolhe a tarefa em andamento, o timer roda no navegador e, a cada ciclo de foco concluído, a sessão é salva na API. Assim o app mostra quantos pomodoros cada tarefa recebeu e o total do dia.
+| Camada | Tecnologia |
+|---|---|
+| Front-end | React 19 (React Compiler), TypeScript, Vite, CSS Modules |
+| Back-end | Java 25, Spring Boot 4, Spring Data JPA, Bean Validation, Flyway, OpenAPI |
+| Banco de dados | PostgreSQL 16 |
+| Qualidade | JUnit 5, Mockito, Testcontainers, Vitest, Testing Library, ESLint |
+| Infraestrutura | Docker, Docker Compose, Nginx, GitHub Actions |
 
 ## Funcionalidades
 
-- **Timer Pomodoro**: Foco (25 min), Descanso curto (5 min) e Descanso longo (15 min); em 00:00 o timer para, volta ao início e toca um aviso
-- **Tarefas**: criar, editar, concluir, remover, limpar concluídas ou todas, com validação igual no front e na API
-- **Tarefa em andamento**: a tarefa escolhida recebe o próximo pomodoro
-- **Sessões de foco**: cada ciclo de foco concluído é salvo; contador de pomodoros por tarefa e resumo "Hoje: N pomodoros · M min de foco"
-- **Erros tratados**: mensagens da API (RFC 9457) aparecem na tela; com a API fora do ar, aviso e botão "Tentar novamente"
+- **Timer Pomodoro**: Foco (25 min), Descanso curto (5 min) e Descanso longo (15 min); em 00:00 o timer para, volta ao início e toca um aviso.
+- **Tarefas**: criar, editar, concluir, remover, limpar as concluídas ou todas, com a mesma validação no front e na API.
+- **Tarefa em andamento**: a tarefa escolhida recebe o próximo pomodoro.
+- **Sessões de foco**: cada ciclo de foco concluído é salvo na API; a tela mostra os pomodoros de cada tarefa e o resumo do dia ("Hoje: N pomodoros · M min de foco").
+- **Tema dinâmico e música lo-fi** opcional durante as sessões.
+- **Erros tratados**: as mensagens da API (RFC 9457) aparecem na tela; com a API fora do ar, aviso e botão "Tentar novamente".
 
-## Como funciona
+## Arquitetura
 
-```
-Navegador ──/api/...──▶ Vite (dev) ou Nginx (Docker) ──▶ Spring Boot ──▶ PostgreSQL
-   React                    proxy: mesma origem, sem CORS     /api/tasks
-   timer no navegador                                          /api/sessions
-```
-
-- **Front** (`frontend/`): React 19 + TypeScript + Vite. Componentes visuais em `components/`, chamadas HTTP em `services/`, estado da tela em `hooks/` (`useTasks`, `useSessions`).
-- **Back** (`backend/`): Spring Boot 4, organizado por funcionalidade (`task/`, `session/`), cada uma com controller → service → repository. Banco versionado com Flyway; documentação no Swagger.
-
-Cada parte tem um README com mais detalhes: **[backend/](backend/README.md)** (endpoints, erros, variáveis de ambiente) e **[frontend/](frontend/README.md)**.
-
-## Como rodar
-
-### Tudo pelo Docker (recomendado)
-
-Pré-requisito: [Docker](https://www.docker.com/).
-
-```sh
-cp .env.example .env    # defina a senha do banco em DB_PASSWORD
-docker compose up --build
+```mermaid
+flowchart LR
+    B[Navegador<br/>SPA React] -- "/api/*" --> P[Vite em dev<br/>ou Nginx no Docker]
+    P -- "/api/*" --> A[API Spring Boot]
+    A -- JDBC --> D[(PostgreSQL)]
 ```
 
-| O quê | Endereço |
-| --- | --- |
-| App | <http://localhost:3000> |
-| API | <http://localhost:8080/api> |
-| Swagger | <http://localhost:8080/api/swagger-ui.html> |
+O timer roda no navegador; a API guarda as tarefas e as sessões. Front e API ficam na **mesma origem** pelo proxy, sem CORS. O back-end é organizado por funcionalidade (`task`, `session`), cada uma com controller, service e repository; o banco é versionado pelo Flyway. No front, os componentes visuais ficam em `components/`, as chamadas HTTP em `services/` e o estado da tela em `hooks/` (`useTasks`, `useSessions`).
 
-Para parar mantendo os dados: `docker compose down`. Para apagar o banco também: `docker compose down -v`. Portas ocupadas? Troque `WEB_PORT`, `API_PORT` ou `DB_PORT` no `.env`.
-
-### Desenvolvimento (com hot reload)
-
-1. Suba o banco e a API: `docker compose up -d postgres api` (ou rode a API pela IDE, veja [backend/README.md](backend/README.md)).
-2. Rode o front:
-
-```sh
-cd frontend
-npm install
-npm run dev     # http://localhost:5173 (o proxy do Vite repassa /api para a API)
-```
-
-## Testes
-
-| Parte | Comando | O que roda |
-| --- | --- | --- |
-| Back-end | `cd backend && ./mvnw test` | 44 testes: unitários (Mockito) e de integração contra PostgreSQL real (Testcontainers, precisa do Docker aberto) |
-| Front-end | `cd frontend && npx vitest run` | 34 testes: cliente HTTP, services e a tela inteira contra uma API falsa em memória |
-
-O **GitHub Actions** roda os dois a cada push e pull request (`.github/workflows/`).
-
-## Estrutura
+## Estrutura de diretórios
 
 ```
 fokus-pomodoro/
-├── backend/              # API Java / Spring Boot (README próprio)
-├── frontend/             # App React (README próprio)
-├── .github/workflows/    # CI do back e do front
-├── docker-compose.yml    # Banco + API + front (Nginx)
-└── .env.example
+├── backend/              API REST (Spring Boot) — detalhes em backend/README.md
+├── frontend/             SPA (React) + Dockerfile e nginx.conf — detalhes em frontend/README.md
+├── docker-compose.yml    PostgreSQL + API + front (Nginx)
+└── .github/workflows/    CI do back-end e do front-end
 ```
+
+## Como executar
+
+### Pré-requisitos
+
+- Docker Desktop aberto.
+- Para desenvolver fora do Docker: JDK 25 e Node.js 22 ou mais novo.
+
+### Configuração
+
+```bash
+cp .env.example .env          # no Windows (cmd): copy .env.example .env
+```
+
+Defina a senha do banco em `DB_PASSWORD`. Portas ocupadas? Troque `WEB_PORT`, `API_PORT` ou `DB_PORT` no `.env`.
+
+### Execução
+
+```bash
+docker compose up --build
+```
+
+| Serviço | Endereço |
+|---|---|
+| Aplicação | http://localhost:3000 |
+| API | http://localhost:8080/api |
+| Documentação da API (Swagger UI) | http://localhost:8080/api/swagger-ui.html |
+
+Para parar mantendo os dados: `docker compose down`. Para apagar o banco também: `docker compose down -v`.
+
+### Desenvolvimento com recarga automática
+
+```bash
+docker compose up -d postgres api                # banco e API (ou a API pela IDE)
+cd frontend && npm install && npm run dev        # interface em http://localhost:5173
+```
+
+O Vite repassa `/api` para a API. Para rodar a API fora do Docker, veja o [README do back-end](backend/README.md).
+
+## Endpoints
+
+Todas as rotas ficam sob `/api`; os contratos completos estão no Swagger UI.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/tasks` | Lista as tarefas na ordem de criação (filtro opcional `?completed=true\|false`) |
+| `GET` | `/tasks/{id}` | Busca uma tarefa |
+| `POST` | `/tasks` | Cria uma tarefa (`201` com `Location`) |
+| `PUT` | `/tasks/{id}` | Atualiza título e status |
+| `DELETE` | `/tasks/{id}` | Remove uma tarefa |
+| `DELETE` | `/tasks?completed=true` | Remove as tarefas concluídas |
+| `DELETE` | `/tasks` | Remove todas as tarefas |
+| `POST` | `/sessions` | Registra um ciclo de foco concluído (`taskId` opcional, `durationSeconds`) |
+| `GET` | `/sessions/summary?date=&zone=` | Resumo de um dia no fuso informado: pomodoros e segundos de foco |
+
+## Testes
+
+```bash
+cd backend && ./mvnw test        # 44 testes: unitários e de integração com PostgreSQL real (Testcontainers, Docker aberto)
+cd frontend && npx vitest run    # 34 testes: cliente HTTP, services e a tela inteira contra uma API falsa em memória
+```
+
+O GitHub Actions roda as duas suítes a cada push e pull request.
 
 ## Autor
 
-Feito por **Fredson Gomes**.
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/fredson-gomes-a8082a338/)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Fredsongomes)
+**Fredson Gomes** · [LinkedIn](https://www.linkedin.com/in/fredson-gomes-a8082a338/) · [GitHub](https://github.com/Fredsongomes)
