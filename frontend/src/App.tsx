@@ -33,6 +33,9 @@ import {useTasks} from './hooks/useTasks'
 import {getErrorMessage} from './services/api'
 import type {FokusMode, Task} from './types'
 import {playAlarm} from './utils/alarm'
+import focusImage from './assets/images/mode-1.png'
+import shortBreakImage from './assets/images/mode-2.png'
+import longBreakImage from './assets/images/mode-3.png'
 
 function formatTimer(seconds: number) {
     const date = new Date(seconds * 1000)
@@ -55,19 +58,19 @@ const timerModes: Record<FokusMode, TimerModeContent> = {
     'focus': {
         title: 'Otimize sua produtividade,',
         highlight: 'mergulhe no que importa',
-        imageUrl: '/mode-1.png',
+        imageUrl: focusImage,
         totalSeconds: 25 * 60
     },
     'shortBreak': {
         title: 'Que tal dar uma respirada?',
         highlight: 'Faça uma pausa curta!',
-        imageUrl: '/mode-2.png',
+        imageUrl: shortBreakImage,
         totalSeconds: 5 * 60
     },
     'longBreak': {
         title: 'Hora de voltar à superfície.',
         highlight: 'Faça uma pausa longa.',
-        imageUrl: '/mode-3.png',
+        imageUrl: longBreakImage,
         totalSeconds: 15 * 60
     }
 }

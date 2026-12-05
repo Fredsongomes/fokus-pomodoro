@@ -1,4 +1,5 @@
 import {useRef, type ChangeEvent} from 'react'
+import lofiTrack from '../../assets/sounds/lofi.mp3'
 import styles from './MusicToggle.module.css'
 
 export function MusicToggle() {
@@ -20,7 +21,7 @@ export function MusicToggle() {
                 className={styles.input}
                 onChange={handleToggleMusic}
             /> Música
-            <audio ref={audioRef} src="/sounds/lofi.mp3" loop/>
+            <audio ref={audioRef} src={lofiTrack} loop/>
         </label>
     )
 }

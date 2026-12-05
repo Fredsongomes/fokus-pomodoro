@@ -1,5 +1,5 @@
 .pageLayout {
-    background: url("/pattern.png"), var(--gradient-current);
+    background: url("../../assets/images/pattern.png"), var(--gradient-current);
     background-repeat: no-repeat;
     background-position: center;
     background-attachment: fixed;
