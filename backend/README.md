@@ -6,14 +6,18 @@ API REST das **tarefas** e das **sessões de foco**, consumida pelo front React 
 
 ## Estrutura
 
-Pacotes **por funcionalidade**:
+Pacotes **por camada**:
 
 ```
 src/main/java/br/com/alura/pomodoro/api/
-├── task/               Entidade, controller, service, repository, mapper e DTOs das tarefas
-├── session/            Sessões de foco (mesma organização) e contagem de pomodoros por tarefa
-├── shared/exception/   GlobalExceptionHandler (erros RFC 9457)
-└── config/             OpenAPI, Clock e rota inicial
+├── config/       OpenAPI e Clock
+├── controller/   Endpoints REST (tarefas, sessões e rota inicial)
+├── dto/          Records de entrada e saída da API
+├── exception/    Exceções e GlobalExceptionHandler (erros RFC 9457)
+├── mapper/       Conversão entre entidade e DTO
+├── model/        Entidades JPA (Task, PomodoroSession)
+├── repository/   Repositories Spring Data e projeções das consultas
+└── service/      Regras de negócio e contagem de pomodoros por tarefa
 src/main/resources/
 ├── application.properties
 └── db/migration/       Esquema do banco versionado (Flyway)
