@@ -10,11 +10,14 @@ interface TaskListItemProps {
     onToggleComplete: () => void
     onAskForEdit: () => void
     onSelect: () => void
+    /** Durante um foco com tarefa travada, nenhuma tarefa pode ser (des)selecionada. */
+    selectionLocked?: boolean
 }
 
-export function TaskListItem({complete, active, children, focusSessions, onToggleComplete, onAskForEdit, onSelect}: TaskListItemProps) {
+export function TaskListItem({complete, active, children, focusSessions, onToggleComplete, onAskForEdit, onSelect, selectionLocked = false}: TaskListItemProps) {
+    const selectable = !complete && !selectionLocked
     return (
-        <li className={`${styles.item} ${complete ? styles.complete : ''} ${active ? styles.active : ''}`}>
+        <li className={`${styles.item} ${complete ? styles.complete : ''} ${active ? styles.active : ''} ${selectable ? styles.selectable : ''}`}>
             <button
                 type="button"
                 className={styles.status}
@@ -27,7 +30,8 @@ export function TaskListItem({complete, active, children, focusSessions, onToggl
                 type="button"
                 className={styles.description}
                 onClick={onSelect}
-                disabled={complete}
+                disabled={!selectable}
+                title={selectionLocked && !complete ? 'Termine o foco (ou troque de aba) para mudar de tarefa' : undefined}
                 aria-pressed={active}
                 aria-label={`Selecionar "${children}" como tarefa em andamento`}
             >

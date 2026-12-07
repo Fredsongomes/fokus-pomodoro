@@ -5,12 +5,23 @@
     padding: 16px;
     border-radius: 8px;
     background: var(--color-surface-task);
-    cursor: pointer;
+    position: relative;
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+
+/* O card inteiro responde ao clique: o botão do nome se estende por cima dele (ver button.description::after). */
+.selectable:hover {
+    box-shadow: 0 0 0 2px var(--color-primary);
+    transform: translateY(-1px);
+}
+
+.item:has(button.description:focus-visible) {
+    outline: 2px solid var(--color-text-primary);
+    outline-offset: 2px;
 }
 
 .complete {
     background: var(--color-surface-task-complete);
-    cursor: default;
 }
 
 .active {
@@ -26,6 +37,8 @@
     border: none;
     cursor: pointer;
     color: inherit;
+    position: relative;
+    z-index: 1;
 }
 
 .description {
@@ -45,6 +58,8 @@
     align-items: center;
     justify-content: center;
     padding: 0;
+    position: relative;
+    z-index: 1;
 }
 
 .edit:disabled {
@@ -62,8 +77,23 @@ button.description {
     cursor: pointer;
 }
 
+button.description:focus-visible {
+    outline: none;
+}
+
+button.description::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+}
+
 button.description:disabled {
     cursor: default;
+}
+
+.item:not(.complete) button.description:disabled {
+    cursor: not-allowed;
 }
 
 .sessions {

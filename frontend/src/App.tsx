@@ -4,6 +4,7 @@ import {Banner} from './components/Banner'
 import {Button} from './components/Button'
 import {CurrentTask} from './components/CurrentTask'
 import {FocusSummary} from './components/FocusSummary'
+import {FocusTarget} from './components/FocusTarget'
 import {HeaderFokus} from './components/HeaderFokus'
 import {IconAddCircle} from './components/Icons/IconAddCircle'
 import {IconCheck} from './components/Icons/IconCheck'
@@ -28,6 +29,7 @@ import {TimerDisplay} from './components/TimerDisplay'
 import {TimerForm} from './components/TimerForm'
 import {TimerTab} from './components/TimerTab'
 import {TimerTabs} from './components/TimerTabs'
+import {useActiveTask} from './hooks/useActiveTask'
 import {useSessions} from './hooks/useSessions'
 import {useTasks} from './hooks/useTasks'
 import {getErrorMessage} from './services/api'
@@ -102,11 +104,24 @@ function App() {
 
     const {summary, error: sessionsError, recordFocusSession} = useSessions()
 
-    const [activeTaskId, setActiveTaskId] = useState<number | null>(null)
+    const {activeTaskId, changeActiveTask} = useActiveTask()
     const activeTask = tasks.find(t => t.id === activeTaskId && !t.completed)
 
+    // Tarefa do ciclo de foco atual, fixada ao clicar em "Começar".
+    // undefined = nenhum ciclo em andamento; null = ciclo sem tarefa (a primeira escolhida passa a valer).
+    const [focusCycleTaskId, setFocusCycleTaskId] = useState<number | null | undefined>(undefined)
+    const isTaskLocked = typeof focusCycleTaskId === 'number'
+    const currentTask = isTaskLocked ? tasks.find(t => t.id === focusCycleTaskId) : activeTask
+
     function selectTask(task: Task) {
-        setActiveTaskId(current => current === task.id ? null : task.id)
+        if (isTaskLocked) {
+            return
+        }
+        const nextId = activeTaskId === task.id ? null : task.id
+        changeActiveTask(nextId)
+        if (focusCycleTaskId === null) {
+            setFocusCycleTaskId(nextId)
+        }
     }
 
     useEffect(() => {
@@ -117,7 +132,10 @@ function App() {
         setRemainingSeconds(timerModes[mode].totalSeconds)
         playAlarm()
         if (mode === 'focus') {
-            const taskId = activeTask?.id ?? null
+            // Se a tarefa travada foi apagada no meio do foco, o pomodoro conta só no resumo do dia.
+            const lockedId = focusCycleTaskId
+            const taskId = typeof lockedId === 'number' && tasks.some(t => t.id === lockedId) ? lockedId : null
+            setFocusCycleTaskId(undefined)
             recordFocusSession(taskId, timerModes.focus.totalSeconds)
                 .then(ok => ok && taskId !== null && addFocusSession(taskId))
         }
@@ -162,9 +180,13 @@ function App() {
         setMode(newMode)
         setRemainingSeconds(timerModes[newMode].totalSeconds)
         setIsTimerStarted(false)
+        setFocusCycleTaskId(undefined)
     }
 
     function toggleTimer() {
+        if (!isTimerStarted && mode === 'focus' && focusCycleTaskId === undefined) {
+            setFocusCycleTaskId(activeTask?.id ?? null)
+        }
         setIsTimerStarted(!isTimerStarted)
     }
 
@@ -218,6 +240,7 @@ function App() {
                         </TimerTab>
                     </TimerTabs>
                     <TimerDisplay time={formatTimer(remainingSeconds)} />
+                    {mode === 'focus' && <FocusTarget name={currentTask?.title}/>}
                     <FocusSummary summary={summary}/>
                     {sessionsError && <Alert>{sessionsError}</Alert>}
                     <MusicToggle/>
@@ -230,7 +253,7 @@ function App() {
                     </TimerForm>
                 </TimerCard>
                 <TaskBoard>
-                    <CurrentTask name={activeTask?.title}/>
+                    <CurrentTask name={currentTask?.title} locked={isTaskLocked}/>
                     <TaskBoardHeader title="Lista de tarefas:">
                         <TaskMenu>
                             <TaskMenuItem icon={<IconCheck/>} onClick={clearCompletedTasks}>
@@ -252,8 +275,9 @@ function App() {
                             <TaskListItem
                                 key={task.id}
                                 complete={task.completed}
-                                active={task.id === activeTask?.id}
+                                active={task.id === currentTask?.id}
                                 focusSessions={task.focusSessions}
+                                selectionLocked={isTaskLocked}
                                 onSelect={() => selectTask(task)}
                                 onToggleComplete={() => toggleTaskComplete(task)}
                                 onAskForEdit={() => editTask(task)}
